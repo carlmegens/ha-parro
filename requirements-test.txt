@@ -1,4 +1,6 @@
 pytest-homeassistant-custom-component==0.13.357
+# Both HA test plugins patch habluetooth.util.recover_adapter, absent in 10.x.
+habluetooth==9.0.0
 parro==1.1.0
 ruff==0.15.1
 ical==14.3.1
