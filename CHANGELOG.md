@@ -1,5 +1,11 @@
 # Wijzigingen
 
+## 1.2.0b2 — 2026-12-22 (testversie)
+
+- Koppel de kinderagenda, groepssensor en profielfoto via de apparaat-ID van het schoolaccount. Dit verhelpt de registratiefout van de kinderagenda op Home Assistant 2026.12.
+- Herken meer profielfotogegevens en gebruik alleen groepsavatars met een exact overeenkomend kind-ID. Bij ontbrekende of niet-ondersteunde fotogegevens verschijnt een neutraal lokaal pictogram. De attributen `photo_source` en `placeholder` geven het verschil aan.
+- De bestaande accountagenda, entiteits-ID’s en toegangsinstellingen blijven behouden.
+
 ## 1.2.0b1 — 2026-12-22 (testversie)
 
 - Gesprekslijst met datum en ongelezen aantallen wanneer beschikbaar. Het paneel behoudt geldige keuzes bij tabwissels.

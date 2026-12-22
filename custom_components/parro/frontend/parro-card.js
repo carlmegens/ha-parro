@@ -1,4 +1,4 @@
-/* Parro card 1.2.0b1 — content stays in this card's memory, never in entity states. */
+/* Parro card 1.2.0b2 — content stays in this card's memory, never in entity states. */
 const STRINGS = {
   nl: {
     direct: 'Direct', family: 'Familie', groupChat: 'Groep', unread: 'ongelezen', allRooms: 'Alle gesprekken',

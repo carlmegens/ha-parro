@@ -20,6 +20,7 @@ class FamilyData:
 
     def __init__(self, coordinator):
         self.coordinator = coordinator
+        self.parent_device_id: str | None = None
         self.closed = False
         self.children = {}
         self.groups = {}
@@ -193,8 +194,9 @@ class ParroChildEntity(ParroEntity):
             name=child.first_name or "Parro",
             manufacturer="Parro",
             model="Child",
-            via_device=(DOMAIN, entry.entry_id),
         )
+        if parent_id := coordinator.family.parent_device_id:
+            self._attr_device_info["via_device_id"] = parent_id
 
     @property
     def available(self):

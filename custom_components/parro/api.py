@@ -730,7 +730,7 @@ class ParroApi:
 
     async def async_get_family(self):
         """Return bounded child/group records only when both collections are complete."""
-        from .models import ParroChild, ParroGroup, parse_items
+        from .models import ParroGroup, family_children, parse_items
 
         def fetch(client):
             children = client.get_children()
@@ -738,7 +738,7 @@ class ParroApi:
             if not client.complete["/child"] or not client.complete["/group"]:
                 raise ParroError("The Parro family collection is incomplete")
             return (
-                {str(c.child_id): c for c in parse_items(children, ParroChild.from_api)},
+                family_children(children, groups),
                 {str(g.group_id): g for g in parse_items(groups, ParroGroup.from_api)},
             )
 

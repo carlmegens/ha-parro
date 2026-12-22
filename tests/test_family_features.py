@@ -17,6 +17,62 @@ def link(value):
     return [{"rel": "self", "id": value}]
 
 
+@pytest.mark.parametrize("role", [1, True, "2", None, -2])
+def test_group_avatar_never_guesses_child(role):
+    from custom_components.parro.models import family_children
+
+    url = "https://media.parro.com/other.jpg"
+    children = family_children(
+        [{"links": link(2)}, {"links": link(1), "archived": True}],
+        [{"childAvatars": [{"roleId": role, "cachedAvatarUrl": url}]}],
+    )
+    assert set(children) == {"2"}
+    assert children["2"].avatar_url is None
+
+
+def test_prefer_profile_and_reject_untrusted_avatar_sources():
+    from custom_components.parro.models import family_children
+
+    url = "https://media.parro.com/profile.jpg"
+    group = "https://media.parro.com/group.jpg"
+    children = family_children(
+        [
+            {"links": link(1), "cachedAvatarUrl": url},
+            {"links": link(2)},
+            {"links": link(3), "avatar": {"url": url}},
+            {"links": link(4), "avatarUrl": "https://parro.com.invalid/private"},
+            {"links": link(5), "avatarUrl": "https://user@parro.com/private"},
+        ],
+        [{"childAvatars": [{"roleId": i, "avatarUrl": group} for i in range(1, 6)]}],
+    )
+    assert children["1"].avatar_url == children["3"].avatar_url == url
+    assert children["2"].avatar_url == group
+    assert children["2"].avatar_source == "group"
+    for key in ("4", "5"):
+        assert children[key].avatar_url is None
+        assert children[key].avatar_source == "unsupported"
+
+
+async def test_no_avatar_uses_local_image_only_while_authorized(hass, config_entry, mock_api):
+    from custom_components.parro.image import ParroProfileImage
+
+    c = coordinator(hass, config_entry, mock_api, child_entities=True, photo_entities=True)
+    c.family.available = True
+    c.family.children = {"1": ParroChild(1, "Synthetic", None)}
+    c.feed.async_get_image = AsyncMock(return_value=(b"real photo", "image/jpeg"))
+    photo = ParroProfileImage(c, config_entry, "1")
+    assert photo.extra_state_attributes == {"photo_source": "missing", "placeholder": True}
+    assert (await photo.async_image()).startswith(b"\xff\xd8")
+    c.feed.async_get_image.assert_not_awaited()
+    c.family.children["1"] = ParroChild(1, "Synthetic", "https://media.parro.com/profile.jpg")
+    assert not photo.extra_state_attributes["placeholder"]
+    assert await photo.async_image() == b"real photo"
+    c.family.children.clear()
+    assert not photo.available and await photo.async_image() is None
+    assert photo.extra_state_attributes == {}
+    await c.async_shutdown()
+
+
 def announcement(value, at):
     return {"links": link(value), "createdAt": at.isoformat(), "contents": "Secret text"}
 
@@ -100,6 +156,7 @@ async def test_child_mapping_and_calendar_cache(hass, config_entry, mock_api):
 
 
 async def test_native_entities_load_and_images_withhold_revoked_data(hass, config_entry, mock_api):
+    from homeassistant.helpers import device_registry as dr
     from homeassistant.setup import async_setup_component
 
     mock_api.async_get_family.return_value = (
@@ -125,6 +182,12 @@ async def test_native_entities_load_and_images_withhold_revoked_data(hass, confi
 
     c = config_entry.runtime_data
     photo = ParroProfileImage(c, config_entry, "1")
+    registry = dr.async_get(hass)
+    parent = registry.async_get_device(identifiers={("parro", config_entry.entry_id)})
+    child = registry.async_get_device(identifiers={("parro", f"{config_entry.entry_id}_child_1")})
+    assert parent and child and child.via_device_id == parent.id
+    assert photo.device_info["via_device_id"] == parent.id
+    assert "via_device" not in photo.device_info
     c.feed.async_get_image = AsyncMock(return_value=(b"sanitized", "image/jpeg"))
     assert await photo.async_image() == b"sanitized"
     await c.async_invalidate_auth()

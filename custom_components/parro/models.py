@@ -98,6 +98,23 @@ def full_name(person: Mapping[str, Any]) -> str:
     return " ".join(part for part in (_str(person, "firstname"), _str(person, "surname")) if part)
 
 
+def _avatar(data: Mapping[str, Any]) -> tuple[str | None, str]:
+    """Only explicit avatar fields, never a generic photo, attachment or group URL."""
+    status = "missing"
+    for row, keys in (
+        (data, ("cachedAvatarUrl", "avatarUrl", "profilePhotoUrl")),
+        (_mapping(data.get("avatar")), ("cachedAvatarUrl", "avatarUrl", "url")),
+    ):
+        for key in keys:
+            if value := _str(row, key):
+                if is_media_url(value) and len(value) <= 8192 and "#" not in value and not any(
+                    ord(char) < 33 for char in value
+                ):
+                    return value, "profile"
+                status = "unsupported"
+    return None, status
+
+
 @dataclass(frozen=True, slots=True)
 class ParroAccount:
     account_id: int
@@ -125,13 +142,35 @@ class ParroChild:
     child_id: int
     first_name: str
     avatar_url: str | None
+    avatar_source: str = "missing"
 
     @classmethod
     def from_api(cls, data: Mapping[str, Any]) -> ParroChild | None:
         child_id = _self_id(data)
-        if child_id is None or data.get("archived") is True:
+        if child_id is None or child_id <= 0 or data.get("archived") or data.get("deleted"):
             return None
-        return cls(child_id, _str(data, "firstname"), _media_url(data, "cachedAvatarUrl"))
+        return cls(child_id, _str(data, "firstname"), *_avatar(data))
+
+
+def family_children(children: list[dict], groups: list[dict]) -> dict[str, ParroChild]:
+    """Resolve missing avatars only for known children with an exact role match."""
+    result = {str(c.child_id): c for c in parse_items(children, ParroChild.from_api)}
+    for group in groups:
+        if group.get("archived") or group.get("deleted"):
+            continue
+        for row in _mappings(group.get("childAvatars")):
+            role_id = _int(row.get("roleId"))
+            if not role_id or role_id < 0 or row.get("archived") or row.get("deleted"):
+                continue
+            child = result.get(str(role_id))
+            if not child or child.avatar_url or child.avatar_source == "unsupported":
+                continue
+            url, status = _avatar(row)
+            if url:
+                result[str(role_id)] = replace(child, avatar_url=url, avatar_source="group")
+            elif status == "unsupported":
+                result[str(role_id)] = replace(child, avatar_source=status)
+    return result
 
 
 @dataclass(frozen=True, slots=True)

@@ -10,9 +10,9 @@ Schoolmededelingen, gesprekken, beschikbare foto's en schoolafspraken openen van
 
 **Versie 1.1.0 is de nieuwste stabiele release.** Mededelingen, gesprekken, foto’s en de schoolagenda zijn beschikbaar vanuit het Parro-apparaat en het meegeleverde Parro-scherm. Schoolafspraken werken ook in de gewone Home Assistant-agenda, op eigen dashboards en in automatiseringen.
 
-## Testversie 1.2.0b1
+## Testversie 1.2.0b2
 
-De testversie bevat een gesprekslijst met ongelezen aantallen, een fotogalerij, een beter leesbare agenda en vernieuwde instellingen. Kies in Marketplace of HACS de testversie **v1.2.0b1** als je deze wilt proberen. Herstart daarna Home Assistant en herlaad de browserpagina. Bestaande entiteiten, acties en dashboardconfiguraties blijven bruikbaar. De instructies hieronder over de nieuwe bediening gelden voor de testversie. [Handleiding voor stabiele versie 1.1.0](https://github.com/carlmegens/ha-parro/blob/v1.1.0/README.md).
+De testversie bevat een gesprekslijst met ongelezen aantallen, een fotogalerij, een beter leesbare agenda en vernieuwde instellingen. Kies in Marketplace of HACS de testversie **v1.2.0b2** als je deze wilt proberen. Herstart daarna Home Assistant en herlaad de browserpagina. Bestaande entiteiten, acties en dashboardconfiguraties blijven bruikbaar. De instructies hieronder over de nieuwe bediening gelden voor de testversie. [Handleiding voor stabiele versie 1.1.0](https://github.com/carlmegens/ha-parro/blob/v1.1.0/README.md).
 
 ## Installeren via Marketplace of HACS
 
@@ -65,7 +65,7 @@ Ga naar **Instellingen → Apparaten en diensten → Parro → Configureren**. D
 | Gebeurtenissen | Twee `event`-entiteiten en gebeurtenissen `parro_new_announcement` en `parro_new_message` voor automatiseringen. |
 | Antwoorden toestaan | De actie `parro.send_reply`, alleen voor expliciet toegestane directe- en familiegesprekken. |
 
-**Per kind:** de agenda gebruikt Parro’s expliciete kindkoppelingen in de agenda-API. Afspraken zonder kindkoppeling blijven alleen in de bestaande accountagenda zichtbaar; er wordt niet op namen of groepstitels gegokt. De accountagenda blijft de bestaande iCal-bron gebruiken. Nieuwe kinderen worden bij een volgende verversing ontdekt; verdwenen kinderen worden niet beschikbaar. Oude apparaten worden niet automatisch verwijderd, zodat eigen dashboardconfiguratie niet verloren gaat. Groepsnamen kunnen meerdere groepen bevatten. Een ontbrekende profielfoto blijft niet beschikbaar.
+**Per kind:** de agenda gebruikt Parro’s expliciete kindkoppelingen in de agenda-API. Afspraken zonder kindkoppeling blijven alleen in de bestaande accountagenda zichtbaar; er wordt niet op namen of groepstitels gegokt. De accountagenda blijft de bestaande iCal-bron gebruiken. Nieuwe kinderen worden bij een volgende verversing ontdekt; verdwenen kinderen worden niet beschikbaar. Oude apparaten worden niet automatisch verwijderd, zodat eigen dashboardconfiguratie niet verloren gaat. Groepsnamen kunnen meerdere groepen bevatten. De profielfoto gebruikt eerst het kindprofiel en daarna alleen een groepsavatar met hetzelfde kind-ID. Als Parro geen bruikbare foto levert, toont Home Assistant een lokaal standaardpictogram. Het attribuut `placeholder` is dan waar. Het attribuut `photo_source` geeft de bron aan (`profile` of `group`) of de reden voor het pictogram (`missing` of `unsupported`). Bij ingetrokken toegang wordt ook het pictogram niet meer geleverd.
 
 **Foto’s op een dashboard:** voeg een ingebouwde **Afbeelding-entiteit / Picture entity**-kaart toe en kies een Parro-afbeelding. Er zijn maximaal zes recente foto’s uit de laatste vijftig mededelingen; de vaste posities wisselen met nieuwe inhoud en vormen geen archief. Foto’s uit privégesprekken blijven uitsluitend in de afgeschermde gesprekskaart. Foto’s worden op aanvraag geladen, verkleind tot maximaal 1600 pixels en opnieuw opgeslagen als JPEG zonder oorspronkelijke metadata. Externe foto-URL’s staan niet in entiteitsattributen.
 
@@ -156,13 +156,13 @@ Bij dashboardresources die Home Assistant via de interface beheert, registreert 
 
 Controleer zo nodig onder **Instellingen → Dashboards → menu → Resources / Bronnen** of deze resource eenmaal aanwezig is:
 
-- URL: `/parro_static/parro-card.js?v=1.2.0b1`
+- URL: `/parro_static/parro-card.js?v=1.2.0b2`
 - Type: **JavaScript-module**
 
 Beheer je dashboardresources in YAML, voeg dan dit item toe aan de bestaande lijst met resources:
 
 ```yaml
-- url: /parro_static/parro-card.js?v=1.2.0b1
+- url: /parro_static/parro-card.js?v=1.2.0b2
   type: module
 ```
 
@@ -255,7 +255,7 @@ python3.14 -m venv .venv
 .venv/bin/python -m pip install -r requirements-test.txt
 .venv/bin/python -m pytest -q
 .venv/bin/python scripts/prepare_repository.py --check
-.venv/bin/python scripts/prepare_repository.py --local-archive dist/parro-1.2.0b1-local.zip
+.venv/bin/python scripts/prepare_repository.py --local-archive dist/parro-1.2.0b2-local.zip
 ```
 
 GitHub Actions voert HACS-validatie, Hassfest, Python-tests op Home Assistant 2026.8.3 en 2026.10.4 en browsertests uit. Alle controles moeten slagen voordat een release wordt gepubliceerd.

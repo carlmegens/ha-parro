@@ -51,7 +51,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ParroConfigEntry) -> boo
         if entry.options.get(CONF_CHILD_ENTITIES):
             from homeassistant.helpers import device_registry as dr
 
-            dr.async_get(hass).async_get_or_create(
+            parent = dr.async_get(hass).async_get_or_create(
                 config_entry_id=entry.entry_id,
                 identifiers={(DOMAIN, entry.entry_id)},
                 name="Parro",
@@ -60,6 +60,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ParroConfigEntry) -> boo
                 entry_type=dr.DeviceEntryType.SERVICE,
                 configuration_url=f"homeassistant://parro/{entry.entry_id}",
             )
+            coordinator.family.parent_device_id = parent.id
         await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     except BaseException:
         await coordinator.async_shutdown()

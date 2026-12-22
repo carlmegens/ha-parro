@@ -1,8 +1,12 @@
 """Opt-in native images using the same bounded, sanitized media downloader."""
 
+from functools import lru_cache
+from io import BytesIO
+
 from homeassistant.components.image import ImageEntity
 from homeassistant.core import callback
 from homeassistant.util import dt as dt_util
+from PIL import Image, ImageDraw
 
 from .api import ParroError
 from .const import CONF_PHOTO_ENTITIES
@@ -11,6 +15,17 @@ from .family import ParroChildEntity, async_add_children
 from .feed import _validated_url
 
 PARALLEL_UPDATES = 1
+
+
+@lru_cache(maxsize=1)
+def _empty_profile() -> bytes:
+    """Neutral local silhouette, identical for everyone, without names or initials."""
+    with Image.new("RGB", (512, 512), "#e8eef2") as canvas, BytesIO() as output:
+        draw = ImageDraw.Draw(canvas)
+        draw.ellipse((172, 92, 340, 260), fill="#668293")
+        draw.rounded_rectangle((90, 284, 422, 540), radius=132, fill="#668293")
+        canvas.save(output, format="JPEG", quality=90)
+        return output.getvalue()
 
 
 async def async_setup_entry(hass, entry, async_add_entities):
@@ -74,14 +89,33 @@ class ParroProfileImage(ProtectedImage, ParroChildEntity):
     def available(self):
         return (
             ParroChildEntity.available.fget(self)
-            and bool(self.source)
             and self.coordinator.config_entry.options.get(CONF_PHOTO_ENTITIES, False)
         )
 
     @property
+    def extra_state_attributes(self):
+        if not self.available:
+            return {}
+        child = self.coordinator.family.children[self.child_id]
+        source = child.avatar_source
+        if child.avatar_url and source == "missing":
+            source = "profile"
+        return {"photo_source": source, "placeholder": not child.avatar_url}
+
+    @property
     def source(self):
         child = self.coordinator.family.children.get(self.child_id)
-        return child.avatar_url if child else None
+        if not child:
+            return None
+        return child.avatar_url or "local:empty-profile"
+
+    async def async_image(self):
+        if not self.available:
+            return None
+        if self.source != "local:empty-profile":
+            return await super().async_image()
+        data = await self.coordinator.hass.async_add_executor_job(_empty_profile)
+        return data if self.available and self.source == "local:empty-profile" else None
 
 
 class ParroPhotoImage(ProtectedImage, ParroEntity):
