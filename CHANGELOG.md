@@ -1,5 +1,17 @@
 # Wijzigingen
 
+## 1.2.0 — 2026-12-22 (stabiel)
+
+Deze release bevat dezelfde functionaliteit als 1.2.0b2. Sinds 1.1.0 zijn de volgende onderdelen vernieuwd.
+
+- Gesprekken met ongelezen berichten staan bovenaan. De lijst toont datums en, waar beschikbaar, ongelezen aantallen. Het paneel onthoudt geldige keuzes bij het wisselen van tabblad.
+- Uitgeklapte berichten blijven open bij verversen. Blader met knoppen of pijltjestoetsen door de geladen foto’s bij een bericht.
+- De schoolagenda toont weekdagen, vandaag en morgen. De kinderagenda registreert weer correct op Home Assistant 2026.12.
+- De profielfoto kan ook uit de groepsgegevens komen bij een exact overeenkomend kind-ID. Bij ontbrekende of niet-ondersteunde fotogegevens verschijnt een lokaal standaardpictogram.
+- Vier aparte instellingenonderdelen maken het makkelijker om toegang en automatiseringen te beheren. Kies toegestane gesprekken op naam. Antwoorden blijft standaard uit.
+
+Bijwerken kan via Marketplace of HACS. Herstart daarna Home Assistant en herlaad de browserpagina. Bestaande entiteits-ID’s, acties en kaartinstellingen blijven behouden. Werk bij handmatig beheerde YAML-bronnen de kaart-URL bij naar `/parro_static/parro-card.js?v=1.2.0`.
+
 ## 1.2.0b2 — 2026-12-22 (testversie)
 
 - Koppel de kinderagenda, groepssensor en profielfoto via de apparaat-ID van het schoolaccount. Dit verhelpt de registratiefout van de kinderagenda op Home Assistant 2026.12.
