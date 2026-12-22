@@ -1,5 +1,13 @@
 # Wijzigingen
 
+## 1.2.0b1 — 2026-12-22 (testversie)
+
+- Gesprekslijst met datum en ongelezen aantallen wanneer beschikbaar. Het paneel behoudt geldige keuzes bij tabwissels.
+- Lange berichten blijven open bij verversen. Alleen ingekorte berichten krijgen een leesknop. Blader door geladen foto’s met knoppen of toetsenbord.
+- Schoolagenda met weekdagen, vandaag en morgen, plus een zichtbare herstelknop bij fouten.
+- Vier aparte instellingenonderdelen en een gesprekskeuze op naam voor optionele antwoorden. Verzendrechten blijven standaard uit.
+- Bestaande entiteiten, leesacties, API-antwoorden en kaartconfiguraties blijven behouden. Herstart Home Assistant en herlaad de browser na de update.
+
 ## 1.1.0 — 2026-11-17 (stabiel)
 
 - Maakt de functies uit 1.1.0b2 beschikbaar als stabiele update, zonder verdere functionele wijzigingen.

@@ -1,16 +1,18 @@
-/* Parro card 0.4.3 — content stays in this card's memory, never in entity states. */
+/* Parro card 1.2.0b1 — content stays in this card's memory, never in entity states. */
 const STRINGS = {
   nl: {
+    direct: 'Direct', family: 'Familie', groupChat: 'Groep', unread: 'ongelezen', allRooms: 'Alle gesprekken',
+    today: 'Vandaag', tomorrow: 'Morgen', readMore: 'Lees verder', collapse: 'Inklappen',
+    previous: 'Vorige foto', next: 'Volgende foto', chooseAbove: 'Kies hierboven je account.',
     agenda: 'Agenda', appointments: 'Komende schoolafspraken', calendarRange: 'Maximaal 20 afspraken · komende 365 dagen',
     calendarLoading: 'Schoolafspraken ophalen…', calendarEmpty: 'Geen komende schoolafspraken',
     calendarError: 'Schoolafspraken konden niet worden opgehaald.', calendarMissing: 'De schoolagenda is nog niet beschikbaar.',
     openCalendar: 'Open volledige agenda', allDay: 'Hele dag', appointment: 'Schoolafspraak', ongoing: 'Nu bezig',
     announcements: 'Mededelingen', conversations: 'Gesprekken', source: 'Inhoud', conversation: 'Gesprek', message: 'Bericht',
-    chooseConversation: 'Kies een gesprek', chooseConversationHint: 'Selecteer hierboven het gesprek dat je wilt lezen.',
     noConversations: 'Geen gesprekken', noConversationsHint: 'Er zijn geen gesprekken beschikbaar voor dit account.',
     conversationUnavailable: 'Gesprek niet beschikbaar', conversationUnavailableHint: 'Selecteer een ander gesprek of controleer de kaartinstellingen.',
     emptyMessages: 'Geen berichten', emptyMessagesHint: 'Er zijn nog geen berichten in dit gesprek.',
-    selectOnCard: 'Kiezen in de kaart', openParro: 'Open Parro', backIntegration: 'Terug naar de Parro-integratie', backDevice: 'Terug naar het apparaat',
+    selectOnCard: 'Kiezen in de kaart', openParro: 'Open Parro-overzicht', backIntegration: 'Terug naar de Parro-integratie', backDevice: 'Terug naar het apparaat',
     messages: 'Schoolberichten', refresh: 'Vernieuwen', loading: 'Berichten ophalen…',
     empty: 'Geen mededelingen', emptyHint: 'Er zijn geen mededelingen voor deze selectie.',
     choose: 'Kies een Parro-account', chooseHint: 'Open de kaartinstellingen en selecteer je account.',
@@ -28,17 +30,19 @@ const STRINGS = {
     untitled: 'Mededeling', retry: 'Opnieuw proberen', noGroups: 'Groepen ophalen…',
   },
   en: {
+    direct: 'Direct', family: 'Family', groupChat: 'Group', unread: 'unread', allRooms: 'All conversations',
+    today: 'Today', tomorrow: 'Tomorrow', readMore: 'Read more', collapse: 'Show less',
+    previous: 'Previous photo', next: 'Next photo', chooseAbove: 'Select your account above.',
     agenda: 'Calendar', appointments: 'Upcoming school events', calendarRange: 'Up to 20 events · next 365 days',
     calendarLoading: 'Loading school events…', calendarEmpty: 'No upcoming school events',
     calendarError: 'Could not load school events.', calendarMissing: 'The school calendar is not available yet.',
     openCalendar: 'Open full calendar', allDay: 'All day', appointment: 'School event', ongoing: 'Happening now',
     announcements: 'Announcements', conversations: 'Conversations', source: 'Content', conversation: 'Conversation', message: 'Message',
-    chooseConversation: 'Choose a conversation', chooseConversationHint: 'Select the conversation you want to read above.',
     noConversations: 'No conversations', noConversationsHint: 'No conversations are available for this account.',
     conversationUnavailable: 'Conversation unavailable', conversationUnavailableHint: 'Select another conversation or check the card settings.',
     emptyMessages: 'No messages', emptyMessagesHint: 'There are no messages in this conversation yet.',
     selectOnCard: 'Choose in the card', openParro: 'Open Parro', backIntegration: 'Back to the Parro integration', backDevice: 'Back to the device',
-    messages: 'School announcements', refresh: 'Refresh', loading: 'Loading announcements…',
+    messages: 'School announcements', refresh: 'Refresh', loading: 'Loading…',
     empty: 'No announcements', emptyHint: 'There are no announcements for this selection.',
     choose: 'Choose a Parro account', chooseHint: 'Open the card settings and select your account.',
     noAccounts: 'No accessible Parro account', noAccountsHint: 'Add Parro in Devices & services, or ask your administrator for access.',
@@ -49,7 +53,7 @@ const STRINGS = {
     unsupported_response: 'Could not load announcements', unsupported_responseHint: 'Try again or check for a Parro update.',
     updated: 'Updated', stale: 'Showing previously fetched announcements temporarily', read: 'Read announcement', close: 'Close announcement',
     photo: 'Photo', openPhoto: 'Enlarge photo', closePhoto: 'Close enlarged photo', photoError: 'Photo unavailable',
-    account: 'Account', group: 'Group', allGroups: 'All groups', title: 'Title', limit: 'Number of announcements',
+    account: 'Account', group: 'Group', allGroups: 'All groups', title: 'Title', limit: 'Number of messages',
     images: 'Show photos', editorHint: 'Only accounts you have permission to view are listed.',
     imageHint: 'Up to 3 photos per announcement and 12 per card. Photos load when they become visible.',
     untitled: 'Announcement', retry: 'Try again', noGroups: 'Loading groups…',
@@ -104,8 +108,30 @@ const CSS = `
   :host { display:block; font-family:var(--ha-font-family-body,Roboto, sans-serif); color:var(--primary-text-color,#212121); }
   :host([embedded]) ha-card { border:0; border-radius:0; background:transparent; }
   * { box-sizing:border-box; }
-  .conversation-picker { padding:0 16px 16px; display:grid; gap:6px; }
-  .conversation-picker label { color:var(--secondary-text-color,#606060); }
+  .conversation-picker { padding:0 16px 12px; }
+  .room { display:flex; gap:12px; align-items:center; width:100%; min-height:64px; text-align:start; padding:14px 0; border:0; border-top:1px solid var(--divider-color,#ddd); background:transparent; }
+  .room:hover { background:var(--secondary-background-color,#f5f5f5); }
+  .room-copy { flex:1; min-width:0; overflow-wrap:anywhere; }
+  .room-title { display:block; font-size:16px; line-height:1.4; }
+  .room .meta { display:block; margin-top:3px; font-size:13px; }
+  .room time { flex:none; }
+  .room ha-icon { transform:rotate(-90deg); width:18px; height:18px; }
+  .unread .room-title,.unread .room-detail { font-weight:600; }
+  .unread .room-detail,.toggle { color:var(--primary-text-color,#212121); }
+  .avatar { display:grid; place-items:center; flex:none; width:40px; height:40px; border-radius:50%; font-weight:600; background:color-mix(in srgb,var(--primary-color,#0084bd) 14%,var(--card-background-color,#fff)); }
+  .room.unread .avatar { box-shadow:inset 0 0 0 2px var(--primary-color,#0084bd); }
+  button.room-back { display:flex; align-items:center; gap:8px; padding-inline:0; }
+  .gallery-nav { display:flex; align-items:center; justify-content:space-between; gap:4px; flex-wrap:wrap; }
+  .gallery-nav button { flex:1; }
+  .gallery-nav span { font-variant-numeric:tabular-nums; }
+  .heading:empty { display:none; }
+  :host([panel]) .header { padding:4px 16px; justify-content:flex-end; }
+  :host([panel]) .subtitle { display:none; }
+  :host([panel]) h2 { font-size:16px; font-weight:500; }
+  .room-list { max-height:60vh; overflow-y:auto; padding:0 4px; }
+  .room-list:focus-within { scroll-padding:6px; }
+  .room:focus-visible { outline-offset:-2px; }
+  @media(max-width:360px) { .avatar {display:none} .room {gap:6px} }
   .conversation-title { margin:0; font-size:16px; font-weight:500; overflow-wrap:anywhere; }
   ha-card { display:block; background:var(--ha-card-background,var(--card-background-color,#fff)); border:var(--ha-card-border-width,1px) solid var(--ha-card-border-color,var(--divider-color,#e0e0e0)); border-radius:var(--ha-card-border-radius,12px); overflow:hidden; }
   button,input,select { font:inherit; color:inherit; caret-color:var(--primary-color,#03a9f4); }
@@ -127,12 +153,13 @@ const CSS = `
   .group { font-weight:500; overflow-wrap:anywhere; }
   time { font-variant-numeric:tabular-nums; }
   h3 { margin:6px 0 0; font-size:16px; font-weight:500; line-height:1.5; }
-  .toggle { display:flex; width:100%; align-items:start; gap:8px; text-align:start; padding:4px 0; border:0; border-radius:4px; background:transparent; min-height:44px; font-weight:500; }
-  .toggle span { flex:1; min-width:0; overflow-wrap:anywhere; }
-  .toggle ha-icon { flex:none; color:var(--secondary-text-color,#606060); }
-  .sender { margin:0 0 8px; }
+  .toggle { display:inline-flex; align-items:center; gap:4px; min-height:44px; padding:0 4px; margin-inline-start:-4px; border:0; background:transparent; font-weight:500; text-decoration:underline; text-underline-offset:3px; }
+  .toggle ha-icon { width:20px; height:20px; }
+  article h3 { margin:4px 0 6px; overflow-wrap:anywhere; }
   .body { margin:0; font-size:14px; line-height:1.6; white-space:pre-wrap; overflow-wrap:anywhere; max-width:75ch; }
-  .photos { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:12px; }
+  .photos { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); max-width:540px; gap:8px; margin-top:12px; }
+  .photos:has(> :only-child) { max-width:300px; grid-template-columns:1fr; }
+  .photos:has(> :nth-child(2):last-child) { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .photo { display:flex; align-items:center; justify-content:center; width:100%; aspect-ratio:4/3; padding:0; border:0; border-radius:8px; background:var(--secondary-background-color,#f5f5f5); overflow:hidden; color:var(--secondary-text-color,#606060); }
   .photo img { width:100%; height:100%; object-fit:cover; }
   .photo[aria-expanded=true] { outline:2px solid var(--primary-color,#03a9f4); outline-offset:2px; }
@@ -189,12 +216,15 @@ class ParroCard extends HTMLElement {
   static getConfigElement() { return document.createElement('parro-card-editor'); }
   getCardSize() { return 2 + Math.min(this._data?.items?.length || 1, 5) * 3; }
   getGridOptions() { return { columns: 12, min_columns: 6 }; }
-  setConfig(value) {
+  setConfig(value, selectedRoom = '') {
     const config = configValue(value);
-    if (JSON.stringify(config) === JSON.stringify(this._config)) return;
+    if (JSON.stringify(config) === JSON.stringify(this._config)) {
+      if (!this.isConnected && selectedRoom && !config.chatroom_id) this._roomId = selectedRoom;
+      return;
+    }
     this._config = config;
     this._discard();
-    this._roomId = config.chatroom_id;
+    this._roomId = config.chatroom_id || selectedRoom;
     this._render();
     this._load();
   }
@@ -226,6 +256,7 @@ class ParroCard extends HTMLElement {
   }
   disconnectedCallback() {
     this._connected = false;
+    this._roomId = this._config.chatroom_id;
     document.removeEventListener('visibilitychange', this._onVisibility);
     this._observer?.disconnect();
     this._discard();
@@ -246,6 +277,8 @@ class ParroCard extends HTMLElement {
     clearTimeout(this._timer);
     this._clearPhotos();
     this._data = null;
+    this._pendingFocus = null;
+    this._accountTitle = '';
     this._conversations = [];
     this._error = null;
     this._loading = false;
@@ -269,11 +302,13 @@ class ParroCard extends HTMLElement {
       const account = this._config.config_entry_id;
       if (!account) { this._error = 'choose'; this._data = null; return; }
       if (!accounts.some((item) => item.config_entry_id === account)) { this._error = 'unauthorized'; this._data = null; this._conversations = []; this._clearPhotos(); return; }
+      this._accountTitle = safeText(accounts.find((item) => item.config_entry_id === account)?.title, 160);
       let request;
       if (this._config.source === 'messages') {
         const rooms = await hass.callWS({ type: 'parro/conversations', config_entry_id: account, limit: 50 });
         if (epoch !== this._epoch) return;
         if (!Array.isArray(rooms?.items)) throw { code: 'unsupported_response' };
+        this._roomsStale = Boolean(rooms.stale);
         this._conversations = rooms.items.slice(0, 50).filter((room) => room && typeof room.id === 'string' && /^[1-9][0-9]{0,19}$/.test(room.id));
         if (!this._conversations.length) { this._data = null; this._clearPhotos(); this._error = 'noConversations'; return; }
         if (!this._roomId) { this._data = null; this._error = 'chooseConversation'; return; }
@@ -288,16 +323,23 @@ class ParroCard extends HTMLElement {
       if (!Array.isArray(data?.items)) throw { code: 'unsupported_response' };
       this._clearPhotos();
       this._data = { ...data, items: data.items.slice(0, this._config.limit).filter((item) => item && typeof item === 'object') };
-      this._expanded.clear();
+      const remaining = new Set(this._data.items.map((item) => safeText(item.id, 128)).filter(Boolean));
+      for (const id of this._expanded) if (!remaining.has(id)) this._expanded.delete(id);
     } catch (error) {
       if (epoch !== this._epoch) return;
       this._data = null;
       this._conversations = [];
+      this._accountTitle = '';
       this._error = errorCode(error);
       this._expanded.clear();
       this._clearPhotos();
     } finally {
       if (epoch === this._epoch) {
+        if (this._error && this._error !== 'chooseConversation') {
+          this._expanded.clear();
+          if (!this._conversations.length && !this._config.chatroom_id) this._roomId = '';
+          if (['unauthorized','noAccounts','authentication_expired'].includes(this._error)) this._accountTitle = '';
+        }
         this._loading = false;
         this._loadedAt = Date.now();
         this._render();
@@ -306,7 +348,43 @@ class ParroCard extends HTMLElement {
     }
   }
   _selectRoom(id) {
-    this._discard(); this._roomId = id; this._render(); this._load();
+    const previous = this._roomId;
+    this._discard();
+    this._roomId = id;
+    this._render();
+    this._pendingFocus = id ? 'back-rooms' : 'room-' + previous;
+    this._load();
+  }
+  _inbox(t) {
+    const list = el('div', 'room-list');
+    if (this._roomsStale) list.append(el('p', 'notice', t.stale));
+    const rooms = [...this._conversations].sort((a, b) =>
+      Number(b.unread_count > 0) - Number(a.unread_count > 0)
+      || (Date.parse(b.sort_date) || 0) - (Date.parse(a.sort_date) || 0));
+    for (const room of rooms) {
+      const title = safeText(room.title, 500).trim() || t.conversation;
+      const kind = { SINGLE: t.direct, PRIVATE: t.direct, FAMILY: t.family, GROUP: t.groupChat }[safeText(room.type).toUpperCase()];
+      const unread = Number.isInteger(room.unread_count) && room.unread_count > 0;
+      const detail = [kind, unread ? `${room.unread_count} ${t.unread}` : ''].filter(Boolean).join(' · ');
+      const date = this._date(room.sort_date, true);
+      const row = button([title, detail, date].filter(Boolean).join(', '), () => this._selectRoom(room.id), unread ? 'room unread' : 'room');
+      row.id = 'room-' + room.id;
+      const initials = title.split(/\s+/).slice(0, 2).map(word => [...word][0]).join('').toLocaleUpperCase();
+      const avatar = el('span', 'avatar', initials);
+      avatar.setAttribute('aria-hidden', 'true');
+      const copy = el('span', 'room-copy');
+      copy.append(el('span', 'room-title', title));
+      if (detail) copy.append(el('span', 'meta room-detail', detail));
+      row.append(avatar, copy);
+      if (date) {
+        const stamp = new Date(room.sort_date);
+        const short = new Intl.DateTimeFormat(this._language, { day:'numeric', month:'short', ...(stamp.getFullYear() !== new Date().getFullYear() ? {year:'numeric'} : {}) });
+        row.append(el('time', 'meta', short.format(stamp)));
+      }
+      row.append(icon('chevron-down'));
+      list.append(row);
+    }
+    return list;
   }
   _schedule() {
     clearTimeout(this._timer);
@@ -321,38 +399,44 @@ class ParroCard extends HTMLElement {
   }
   _render() {
     const active = this.shadowRoot.activeElement;
+    const roomScroll = this.shadowRoot.querySelector('.room-list')?.scrollTop || 0;
     let pageActive = document.activeElement;
     while (pageActive?.shadowRoot?.activeElement) pageActive = pageActive.shadowRoot.activeElement;
-    const focusId = ['conversation', 'refresh'].includes(active?.id) ? active.id
-      : !active && (pageActive === document.body || pageActive === this) ? this._pendingFocus : null;
+    const focusId = active?.id || (!active && (pageActive === document.body || pageActive === this)
+      ? this._pendingFocus : null);
     this._pendingFocus = null;
     const t = words(this._hass);
     const style = el('style'); style.textContent = CSS;
     const card = el('ha-card');
     const header = el('div', 'header');
     const heading = el('div', 'heading');
-    heading.append(el('h2', '', this._config.title || 'Parro'), el('p', 'subtitle', this._config.source === 'messages' ? t.conversations : t.messages));
+    const inPanel = this.hasAttribute('panel');
+    const title = inPanel ? this._accountTitle : this._config.title || 'Parro';
+    if (title && (!inPanel || title !== 'Parro')) heading.append(el('h2', '', title));
+    if (!inPanel) heading.append(el('p', 'subtitle', this._config.source === 'messages' ? t.conversations : t.messages));
     const refresh = button(t.refresh, () => this._load(true));
     refresh.id = 'refresh';
     refresh.append(icon('refresh'));
     refresh.disabled = this._loading || !this._hass;
     header.append(heading, refresh); card.append(header);
     card.setAttribute('aria-busy', String(Boolean(this._loading)));
-    if (this._config.source === 'messages' && this._conversations.length) {
+    const inbox = this._config.source === 'messages' && this._conversations.length && !this._roomId;
+    if (this._config.source === 'messages' && this._conversations.length && !inbox) {
       const picker = el('div', 'conversation-picker');
-      if (this._config.chatroom_id) {
-        picker.append(el('p', 'conversation-title', safeText(this._conversations.find((room) => room.id === this._roomId)?.title, 500) || t.conversation));
-      } else {
-        const label = el('label', '', t.conversation); label.htmlFor = 'conversation';
-        const select = el('select'); select.id = 'conversation';
-        const empty = el('option', '', t.chooseConversation); empty.value = ''; select.append(empty);
-        for (const room of this._conversations) { const option = el('option', '', safeText(room.title, 500) || t.conversation); option.value = room.id; select.append(option); }
-        select.value = this._roomId; select.disabled = this._loading;
-        select.addEventListener('change', () => this._selectRoom(select.value)); picker.append(label, select);
+      if (!this._config.chatroom_id) {
+        const back = button(t.allRooms, () => this._selectRoom(''), 'text-button room-back');
+        back.id = 'back-rooms';
+        back.append(icon('arrow-left'), t.allRooms);
+        picker.append(back);
       }
+      const room = this._conversations.find((room) => room.id === this._roomId);
+      if (room) picker.append(el('p', 'conversation-title', safeText(room.title, 500) || t.conversation));
       card.append(picker);
     }
-    if (this._loading && !this._data) {
+    if (inbox) {
+      const picker = el('div', 'conversation-picker');
+      picker.append(this._inbox(t)); card.append(picker);
+    } else if (this._loading && !this._data) {
       const skeleton = el('div', 'skeleton');
       skeleton.setAttribute('role', 'status'); skeleton.setAttribute('aria-label', t.loading);
       for (let i = 0; i < 2; i++) {
@@ -364,7 +448,7 @@ class ParroCard extends HTMLElement {
     } else if (this._error || !this._data?.items.length) {
       const key = this._error || (this._data ? (this._config.source === 'messages' ? 'emptyMessages' : 'empty') : 'choose');
       const state = el('div', 'state'); state.setAttribute('role', this._error && !['choose', 'noAccounts', 'chooseConversation', 'noConversations'].includes(key) ? 'alert' : 'status');
-      state.append(icon(key === 'empty' ? 'message-text-outline' : key === 'unauthorized' ? 'lock-outline' : 'school-outline'), el('h3', '', t[key]), el('p', '', t[`${key}Hint`]));
+      state.append(icon(key === 'empty' ? 'message-text-outline' : key === 'unauthorized' ? 'lock-outline' : 'school-outline'), el('h3', '', t[key]), el('p', '', inPanel && key === 'choose' ? t.chooseAbove : t[`${key}Hint`]));
       if (!['choose', 'noAccounts', 'empty', 'emptyMessages', 'chooseConversation', 'noConversations'].includes(key)) {
         const retry = button(t.retry, () => this._load(true), 'text-button'); retry.textContent = t.retry; state.append(retry);
       }
@@ -376,25 +460,37 @@ class ParroCard extends HTMLElement {
       this._data.items.forEach((item, index) => {
         const article = el('article');
         const meta = el('div', 'meta');
-        meta.append(el('span', 'group', safeText(item.group_name, 160)));
+        const byline = [safeText(item.group_name, 160), this._config.source === 'messages' ? '' : safeText(item.sender, 256)].filter(Boolean);
+        if (byline.length) meta.append(el('span', 'group', byline.join(' · ')));
         const date = el('time', '', this._date(item.created_at || item.sort_date, this._config.source === 'messages'));
         if (date.textContent) date.dateTime = safeText(item.created_at || item.sort_date, 100);
         meta.append(date); article.append(meta);
-        const key = `${index}:${safeText(item.id, 128)}`;
+        const key = safeText(item.id, 128) || `index-${index}`;
         const expanded = this._expanded.has(key);
         const title = safeText(item.title, 1000) || (this._config.source === 'messages' ? safeText(item.sender, 256) || t.message : t.untitled);
-        const h3 = el('h3');
-        const toggle = button(`${expanded ? t.close : t.read}: ${title}`, () => {
-          if (expanded) this._expanded.delete(key); else this._expanded.add(key);
-          this._render();
-          this.shadowRoot.querySelector(`[data-index="${index}"]`)?.focus();
-        }, 'toggle');
-        toggle.dataset.index = index; toggle.setAttribute('aria-expanded', String(expanded)); toggle.setAttribute('aria-controls', `body-${index}`);
-        toggle.append(el('span', '', title), icon(expanded ? 'chevron-up' : 'chevron-down')); h3.append(toggle); article.append(h3);
-        if (item.sender && this._config.source !== 'messages') article.append(el('p', 'meta sender', safeText(item.sender, 256)));
+        article.append(el('h3', '', title));
         const contents = safeText(item.contents);
-        const body = el('p', 'body', expanded || contents.length <= 180 ? contents : `${contents.slice(0, 180).trimEnd()}…`);
+        const preview = contents.slice(0, 180).replace(/\s+\S*$/, '').trimEnd();
+        const body = el('p', 'body', contents);
         body.id = `body-${index}`; article.append(body);
+        if (contents.length > 180) {
+          const toggle = button(t.readMore, () => {
+            if (this._expanded.has(key)) this._expanded.delete(key); else this._expanded.add(key);
+            update(this._expanded.has(key));
+          }, 'toggle');
+          toggle.id = 'toggle-' + key;
+          toggle.setAttribute('aria-controls', body.id);
+          const update = (open) => {
+            const label = open ? t.collapse : t.readMore;
+            toggle.setAttribute('aria-expanded', String(open));
+            toggle.setAttribute('aria-label', label + ' · ' + title);
+            toggle.title = label;
+            toggle.replaceChildren(label, icon(open ? 'chevron-up' : 'chevron-down'));
+            body.textContent = open ? contents : `${preview || contents.slice(0,180)}…`;
+          };
+          update(expanded);
+          article.append(toggle);
+        }
         const images = this._config.show_images && Array.isArray(item.images) ? item.images.slice(0, Math.min(3, photosLeft)) : [];
         if (images.length) {
           const grid = el('div', 'photos');
@@ -404,7 +500,7 @@ class ParroCard extends HTMLElement {
             photosLeft--;
             const label = safeText(photo.name, 256) || `${t.photo} ${grid.children.length + 1}`;
             const photoButton = button(`${t.openPhoto}: ${label}`, () => this._enlarge(article, photoButton, id, label), 'photo');
-            photoButton.dataset.imageId = id; photoButton.dataset.imageLabel = label; photoButton.setAttribute('aria-expanded', 'false');
+            photoButton.id = 'photo-' + id; photoButton.dataset.imageId = id; photoButton.dataset.imageLabel = label; photoButton.setAttribute('aria-expanded', 'false');
             photoButton.append(icon('image-outline')); grid.append(photoButton);
             if (this._urls.has(id)) this._applyPhoto(photoButton, this._urls.get(id), label);
           }
@@ -417,11 +513,16 @@ class ParroCard extends HTMLElement {
       if (updated) { const footer = el('div', 'footer'); footer.append(icon('clock-outline'), el('span', '', `${t.updated} ${updated}`)); card.append(footer); }
     }
     this.shadowRoot.replaceChildren(style, card);
+    const list = this.shadowRoot.querySelector('.room-list');
+    if (list && roomScroll) list.scrollTop = roomScroll;
     // Loading temporarily removes or disables these controls. Restore only if
     // focus has not moved elsewhere while the request was in flight.
     if (focusId && this.isConnected) {
       const target = this.shadowRoot.getElementById(focusId);
-      if (target && !target.disabled) target.focus({ preventScroll: true });
+      if (target && !target.disabled) {
+        target.focus({ preventScroll: true });
+        if (target.classList.contains('room')) target.scrollIntoView({block:'nearest'});
+      }
       else if (this._loading || !this._started) this._pendingFocus = focusId;
     }
     this._observePhotos();
@@ -475,16 +576,41 @@ class ParroCard extends HTMLElement {
     }
   }
   _enlarge(article, node, id, label) {
+    if (!this._urls.has(id)) { this._loadPhoto(node); return; }
     const existing = article.querySelector('.enlarged');
     article.querySelectorAll('.photo').forEach((photo) => photo.setAttribute('aria-expanded', 'false'));
     if (existing?.dataset.imageId === id) { existing.remove(); return; }
     existing?.remove();
-    if (!this._urls.has(id)) { this._loadPhoto(node); return; }
     const section = el('div', 'enlarged'); section.dataset.imageId = id;
     const image = el('img'); image.src = this._urls.get(id); image.alt = label;
     const close = button(words(this._hass).closePhoto, () => { section.remove(); node.setAttribute('aria-expanded', 'false'); node.focus(); }, 'text-button close-photo');
     close.textContent = words(this._hass).closePhoto;
-    section.append(image, close); article.append(section); node.setAttribute('aria-expanded', 'true');
+    const photos = [...article.querySelectorAll('.photo')].filter(photo => this._urls.has(photo.dataset.imageId));
+    const index = photos.indexOf(node);
+    section.append(image);
+    if (photos.length > 1) {
+      const nav = el('div', 'gallery-nav');
+      for (const step of [-1, 1]) {
+        const title = step < 0 ? words(this._hass).previous : words(this._hass).next;
+        const move = button(title, () => {
+          const other = photos[(index + step + photos.length) % photos.length];
+          other.click();
+          article.querySelector(step < 0 ? '.gallery-nav button:first-child' : '.gallery-nav button:last-child')?.focus();
+        }, 'text-button');
+        move.textContent = title;
+        nav.append(move);
+        if (step === -1) nav.append(el('span', '', `${index + 1} / ${photos.length}`));
+      }
+      section.append(nav);
+    }
+    section.append(close);
+    section.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') { event.stopPropagation(); close.click(); }
+      if (event.key === 'ArrowLeft') section.querySelector('.gallery-nav button:first-child')?.click();
+      if (event.key === 'ArrowRight') section.querySelector('.gallery-nav button:last-child')?.click();
+    });
+    article.append(section); node.setAttribute('aria-expanded', 'true');
+    close.focus({preventScroll:true});
   }
 }
 
@@ -578,12 +704,20 @@ const SURFACE_CSS = `${CSS}
   .panel-toolbar h1 { margin:0; font-size:20px; font-weight:400; }
   .panel-content { max-width:800px; padding:20px 24px 32px; margin:0 auto; }
   .tabs { display:flex; border-bottom:1px solid var(--divider-color,#e0e0e0); margin-bottom:20px; }
-  .tab { flex:1; min-height:48px; border:0; border-bottom:2px solid transparent; padding:12px; background:transparent; color:var(--secondary-text-color,#606060); font-weight:500; }
+  .tab { min-width:0; overflow-wrap:anywhere; flex:1 1 auto; min-height:48px; border:0; border-bottom:2px solid transparent; padding:12px; background:transparent; color:var(--secondary-text-color,#606060); font-weight:500; }
   .tab[aria-selected=true] { border-bottom-color:var(--primary-color,#03a9f4); color:var(--primary-text-color,#212121); }
   .tab:hover { background:var(--secondary-background-color,#f5f5f5); }
+  .calendar-list article { display:flex; gap:16px; align-items:center; }
+  .date-column { text-align:center; flex:0 0 52px; font-size:13px; line-height:1.35; color:var(--secondary-text-color,#606060); }
+  .date-column strong { display:block; font-size:24px; font-weight:500; line-height:1.2; color:var(--primary-text-color,#212121); }
+  .calendar-list h3 { margin:0 0 4px; }
+  .calendar-list button { margin:0 auto 12px; display:block; }
+  .range-hint { padding:8px 16px 0; margin:0; }
+  .event-copy { min-width:0; }
+  .relative-day { display:block; font-weight:600; margin-bottom:3px; }
   .agenda-card { display:block; border-radius:12px; background:var(--ha-card-background,var(--card-background-color,white)); box-shadow:var(--ha-card-box-shadow,0 2px 6px #0002); overflow:hidden; }
   .panel-account { display:grid; gap:6px; margin-bottom:20px; }
-  @media(max-width:600px) { .panel-content { padding:12px 12px 24px; } }
+  @media(max-width:600px) { .tab { padding-inline:4px; } .panel-content { padding:12px 12px 24px; } }
 `;
 class MoreInfoParroCalendar extends HTMLElement {
   constructor() {
@@ -604,7 +738,7 @@ class MoreInfoParroCalendar extends HTMLElement {
     const entityId = typeof entity === 'string' && /^calendar\.[a-z0-9_]+$/.test(entity) ? entity : '';
     const context = JSON.stringify([entityId, this._hass.user?.id, locale(this._hass), this._hass.config?.time_zone]);
     if (this._context === context) return;
-    this._reset(); this._context = context; this._entityId = entityId; this._started = true;
+    this._reset(); this._scrollTop = 0; this._context = context; this._entityId = entityId; this._started = true;
     this._load(); this._timer = setInterval(() => this._load(), POLL_MS);
   }
   async _load() {
@@ -663,11 +797,11 @@ class MoreInfoParroCalendar extends HTMLElement {
       const style = el('style');
       style.textContent = `${SURFACE_CSS}\n.calendar-list { max-height:60vh; overflow-y:auto; } .calendar-list h3,.location { overflow-wrap:anywhere; } .location { margin:4px 0 0; }`;
       const header = el('div', 'header'); const heading = el('div', 'heading');
-      this._title = el('h2'); this._hint = el('p', 'subtitle'); heading.append(this._title, this._hint);
+      this._title = el('h2'); this._hint = el('p', 'hint range-hint'); heading.append(this._title);
       this._refresh = button(t.refresh, () => this._load()); this._refresh.append(icon('refresh'));
       header.append(heading, this._refresh); this._shell = el('div');
       const footer = el('div', 'surface-link'); this._link = internalLink(t.openCalendar, '/calendar'); footer.append(this._link);
-      this.shadowRoot.replaceChildren(style, header, this._shell, footer);
+      this.shadowRoot.replaceChildren(style, header, this._shell, this._hint, footer);
     }
     this._title.textContent = t.appointments; this._hint.textContent = t.calendarRange; this._link.textContent = t.openCalendar;
     this._refresh.setAttribute('aria-label', t.refresh); this._refresh.title = t.refresh;
@@ -676,16 +810,42 @@ class MoreInfoParroCalendar extends HTMLElement {
     const list = el('div', 'list calendar-list'); list.setAttribute('aria-live', 'polite'); list.setAttribute('aria-busy', String(Boolean(this._loading)));
     if (this._loading || this._error || !this._events.length) {
       list.append(el('p', 'state', this._loading ? t.calendarLoading : t[this._error] || t.calendarEmpty));
-      if (this._error) list.append(button(t.retry, () => this._load(), 'text-button'));
+      if (this._error) {
+        const retry = button(t.retry, () => this._load(), 'text-button');
+        retry.textContent = t.retry;
+        list.append(retry);
+      }
     } else for (const event of this._events) {
-      const article = el('article'); const time = el('time', 'meta', this._when(event));
-      time.dateTime = event.start.date || event.start.dateTime;
-      article.append(time, el('h3', '', safeText(event.summary, 1000) || t.appointment));
-      if (event.location) article.append(el('p', 'location hint', safeText(event.location, 1000)));
-      if (event.start.dateTime && Date.parse(event.start.dateTime) <= Date.now()) article.append(el('p', 'hint', t.ongoing));
+      const article = el('article');
+      const start = new Date(event.start.date ? event.start.date + 'T00:00:00Z' : event.start.dateTime);
+      const zone = event.start.date ? 'UTC' : this._zone();
+      const part = (options) => new Intl.DateTimeFormat(locale(this._hass), {timeZone: zone, ...options}).format(start);
+      const stamp = el('time', 'date-column');
+      stamp.dateTime = event.start.date || event.start.dateTime;
+      stamp.setAttribute('aria-label', this._when(event));
+      stamp.append(part({weekday:'short'}), el('strong','',part({day:'numeric'})), part({month:'short'}));
+      const info = el('div','event-copy');
+      const day = event.start.date || this._dayKey(start);
+      const today = this._dayKey(new Date());
+      const delta = (Date.parse(day) - Date.parse(today)) / 86400000;
+      const ongoing = event.start.dateTime && start.getTime() <= Date.now();
+      if (ongoing || delta === 0 || delta === 1) info.append(el('span','relative-day', ongoing ? t.ongoing : delta === 0 ? t.today : t.tomorrow));
+      const when = this._when(event);
+      const singleDay = event.start.date
+        ? Date.parse(event.end.date) - Date.parse(day) === 86400000
+        : day === this._dayKey(new Date(event.end.dateTime));
+      if (day.slice(0,4) !== today.slice(0,4)) stamp.append(el('div', '', day.slice(0,4)));
+      const detail = singleDay ? when.split(' · ').at(-1) : when;
+      info.append(el('h3', '', safeText(event.summary, 1000) || t.appointment), el('span','hint',detail));
+      if (event.location) info.append(el('p', 'location hint', safeText(event.location, 1000)));
+      article.append(stamp, info);
       list.append(article);
     }
+    this._hint.hidden = !this._events.length;
+    const previous = this._shell.querySelector('.calendar-list');
+    if (previous?.querySelector('article')) this._scrollTop = previous.scrollTop;
     this._shell.replaceChildren(list);
+    if (this._events.length) list.scrollTop = this._scrollTop || 0;
   }
 }
 if (!customElements.get('more-info-parro-calendar')) customElements.define('more-info-parro-calendar', MoreInfoParroCalendar);
@@ -700,7 +860,7 @@ class MoreInfoParro extends HTMLElement {
     if (!this._card) {
       const style = el('style'); style.textContent = SURFACE_CSS;
       this._card = el('parro-card'); this._card.setAttribute('embedded', '');
-      this._links = el('div', 'surface-link'); this.shadowRoot.replaceChildren(style, this._card, this._links);
+      this._links = el('div', 'surface-link'); this.shadowRoot.replaceChildren(style, this._links, this._card);
     }
     const attrs = this._stateObj?.attributes || {};
     const account = safeText(attrs.parro_config_entry_id, 128);
@@ -721,7 +881,7 @@ class ParroPanel extends HTMLElement {
   set hass(value) {
     const changed = !this._hass || this._hass.user?.id !== value?.user?.id;
     this._hass = value;
-    if (changed) { this._epoch++; this._accounts = []; this._account = ''; this._context = ''; }
+    if (changed) { this._selection = null; this._routeId = undefined; this._card?.remove(); this._epoch++; this._accounts = []; this._account = ''; this._context = ''; }
     this._sync();
   }
   set route(value) {
@@ -733,7 +893,7 @@ class ParroPanel extends HTMLElement {
   set panel(value) { this._panel = value; this._sync(); }
   set narrow(value) { this.toggleAttribute('narrow', Boolean(value)); }
   connectedCallback() { this._sync(); }
-  disconnectedCallback() { this._epoch++; this._accounts = []; this._context = ''; this._account = ''; if (this._card) this._renderControls(); }
+  disconnectedCallback() { this._routeId = undefined; this._selection = null; this._epoch++; this._accounts = []; this._context = ''; this._account = ''; if (this._card) this._renderControls(); }
   _routeAccount() {
     let value;
     try { value = decodeURIComponent(String(this._route?.path || '').split('?')[0].replace(/^\/parro(?=\/|$)/, '').replace(/^\//, '').replace(/\/$/, '')); } catch { return ''; }
@@ -747,13 +907,20 @@ class ParroPanel extends HTMLElement {
       const style = el('style'); style.textContent = SURFACE_CSS;
       const shell = el('div', 'panel-shell'); this._toolbar = el('div', 'panel-toolbar');
       const main = el('main', 'panel-content'); this._controls = el('div');
-      this._card = el('parro-card');
+      this._card = el('parro-card'); this._card.setAttribute('panel', '');
       this._content = el('div'); this._content.id = 'parro-content'; this._content.setAttribute('role', 'tabpanel');
       this._calendar = el('more-info-parro-calendar'); this._calendar.className = 'agenda-card';
       main.append(this._controls, this._content); shell.append(this._toolbar, main); this.shadowRoot.replaceChildren(style, shell);
     }
     if (context !== this._context) {
-      this._epoch++; this._context = context; this._accounts = []; this._account = routeAccount;
+      const sameRoute = this._routeId === routeAccount;
+      if (!sameRoute) this._selection = null;
+      else if (this._card.isConnected && this._card._config.source === 'messages' && this._card._config.config_entry_id) {
+        this._selection = this._card._roomId ? { account: this._card._config.config_entry_id, id: this._card._roomId } : null;
+      }
+      this._routeId = routeAccount;
+      this._epoch++; this._context = context; this._accounts = []; this._accountError = null;
+      if (!sameRoute || routeAccount) this._account = routeAccount;
       this._renderControls();
       if (!routeAccount && this._hass) this._loadAccounts();
     }
@@ -766,9 +933,21 @@ class ParroPanel extends HTMLElement {
   _loadCalendarAccounts() {
     const accounts = this._calendars().map(([, state]) => ({ config_entry_id: state.attributes.parro_config_entry_id, title: state.attributes.friendly_name || 'Parro' }));
     const signature = JSON.stringify(accounts);
-    if (signature !== JSON.stringify(this._accounts)) { this._accounts = accounts; this._renderControls(); }
+    if (signature !== JSON.stringify(this._accounts)) {
+      this._accounts = accounts;
+      if (!accounts.some(account => account.config_entry_id === this._account)) this._account = '';
+      this._renderControls();
+    }
   }
   _syncCard() {
+    if (!this._routeAccount() && !this._account) {
+      this._card.remove(); this._calendar.remove(); this._calendarContext = '';
+      const t = words(this._hass);
+      const state = el('p', 'state', this._accountError ? '' : this._accounts.length ? t.chooseAbove
+        : this._source === 'calendar' ? t.calendarMissing : this._accountsLoading ? t.loading : t.noAccounts);
+      this._content.replaceChildren(state);
+      return;
+    }
     if (this._source === 'calendar') {
       this._card.remove();
       const entityId = this._calendars().find(([, state]) => state.attributes.parro_config_entry_id === this._account)?.[0] || '';
@@ -780,19 +959,27 @@ class ParroPanel extends HTMLElement {
       return;
     }
     this._calendar.remove(); this._calendarContext = '';
-    this._card.setConfig({ type: 'custom:parro-card', config_entry_id: this._account, source: this._source, limit: 20, show_images: true });
+    const restore = this._source === 'messages' && this._selection?.account === this._account;
+    this._card.setConfig({ type: 'custom:parro-card', config_entry_id: this._account, source: this._source, limit: 20, show_images: true }, restore ? this._selection.id : '');
     this._card.hass = this._hass;
     if (!this._card.isConnected) this._content.replaceChildren(this._card);
   }
   async _loadAccounts() {
     if (this._source === 'calendar') { this._accountError = null; this._loadCalendarAccounts(); return; }
-    const epoch = ++this._epoch; this._accountError = null;
+    const epoch = ++this._epoch; this._accountError = null; this._accountsLoading = true;
     try {
       const result = await this._hass.callWS({ type: 'parro/accounts', ...(this._source === 'messages' ? { source: 'messages' } : {}) });
       if (epoch !== this._epoch) return;
       this._accounts = Array.isArray(result?.accounts) ? result.accounts : [];
     } catch (error) { if (epoch === this._epoch) this._accountError = errorCode(error); }
-    if (epoch === this._epoch) this._renderControls();
+    if (epoch !== this._epoch) return;
+    this._accountsLoading = false;
+    if (!this._accounts.some(account => account.config_entry_id === this._account)) {
+      this._account = '';
+      if (this._source === 'messages') this._selection = null;
+    }
+    this._renderControls();
+    this._syncCard();
   }
   _renderControls() {
     const t = words(this._hass);
@@ -814,7 +1001,7 @@ class ParroPanel extends HTMLElement {
       const select = el('select'); select.id = 'panel-account'; const placeholder = el('option', '', t.choose); placeholder.value = ''; select.append(placeholder);
       for (const account of this._accounts) { const option = el('option', '', safeText(account.title, 160) || 'Parro'); option.value = safeText(account.config_entry_id, 128); select.append(option); }
       select.value = this._account; select.disabled = !this._accounts.length;
-      select.addEventListener('change', () => { this._account = select.value; this._syncCard(); this._renderControls(); }); field.append(label, select); this._controls.append(field);
+      select.addEventListener('change', () => { this._selection = null; this._account = select.value; this._syncCard(); this._renderControls(); }); field.append(label, select); this._controls.append(field);
       if (this._accountError) { const error = el('p', 'notice', t[this._accountError]); error.setAttribute('role', 'alert'); this._controls.append(error); }
     }
   }

@@ -39,31 +39,72 @@
     "step": {
       "init": {
         "title": "Parro-instellingen",
-        "description": "Stel het verversingsinterval en de toegang in. Nieuwe functies staan standaard uit. Kind-entiteiten en foto’s gebruiken de normale Home Assistant-toegang, niet de gebruikerslijst van de Parro-kaart. Meldingen worden bij het verversen ontdekt.",
+        "menu_options": {
+          "general": "Algemeen",
+          "family": "Gezin en foto’s",
+          "access": "Toegang en privacy",
+          "automations": "Automatiseringen"
+        }
+      },
+      "general": {
+        "title": "Algemeen",
+        "description": "Haal de tellers en nieuwe activiteit elke 15 tot 240 minuten op.",
         "data": {
-          "poll_interval": "Ophaalinterval (minuten)",
-          "dashboard_viewers": "Toegang tot mededelingen en foto’s",
-          "chat_viewers": "Gezinsgebruikers met toegang tot gesprekken",
+          "poll_interval": "Ophaalinterval (minuten)"
+        }
+      },
+      "family": {
+        "title": "Gezin en foto’s",
+        "description": "Voor deze apparaten en foto’s gelden de gewone Home Assistant-rechten.",
+        "data": {
           "child_entities": "Entiteiten per kind aanmaken",
-          "photo_entities": "Foto’s als Home Assistant-afbeeldingen beschikbaar maken",
-          "activity_events": "Gebeurtenissen voor nieuwe mededelingen en chatberichten",
-          "allow_replies": "Antwoorden toestaan (beheerders en automatiseringen)",
-          "reply_rooms": "Gespreks-ID’s waarvoor antwoorden zijn toegestaan"
+          "photo_entities": "Foto’s als Home Assistant-afbeeldingen beschikbaar maken"
+        },
+        "data_description": {
+          "child_entities": "Eigen agenda en groepssensor per kind; namen worden opgeslagen in het apparatenregister.",
+          "photo_entities": "Zes recente mededelingsfoto’s en, bij ingeschakelde kindapparaten, profielfoto’s. Iedereen met toegang tot de afbeelding-entiteit kan deze foto zien, ook zonder toegang tot de kaart. Deel geen fotolinks."
+        }
+      },
+      "access": {
+        "title": "Toegang en privacy",
+        "description": "Wie mag wat zien in het Parro-scherm en op de kaart? Beheerders hebben al toegang. Deze keuzes beperken losse foto’s en agenda’s niet.",
+        "data": {
+          "dashboard_viewers": "Toegang tot mededelingen en foto’s",
+          "chat_viewers": "Gesprekken en bijbehorende foto’s"
         },
         "data_description": {
           "dashboard_viewers": "Deze gebruikers mogen mededelingen en foto’s van dit Parro-account bekijken. Dit geeft geen toegang tot privégesprekken.",
-          "chat_viewers": "Deze gebruikers mogen directe gesprekken en bijbehorende foto’s van dit Parro-account bekijken. Selecteer dit apart van toegang tot mededelingen.",
-          "child_entities": "Eigen agenda en groepssensor per kind; namen worden opgeslagen in het apparatenregister.",
-          "photo_entities": "Profielfoto’s (met kind-entiteiten) en zes recente mededelingsfoto’s. Gebruikers met toegang tot deze entiteiten kunnen de foto’s bekijken. Deel afbeeldingslinks niet.",
-          "activity_events": "Alleen ID’s en tijdstippen. Na inschakelen of herstarten ontstaat eerst een stille beginstand.",
-          "allow_replies": "Via de actie parro.send_reply; alleen directe- en familiegesprekken. Er wordt niets automatisch verstuurd door deze optie.",
-          "reply_rooms": "Gebruik de ID’s uit parro.get_chatrooms. Elk gesprek moet afzonderlijk worden toegestaan."
+          "chat_viewers": "Deze gebruikers mogen directe gesprekken en bijbehorende foto’s van dit Parro-account bekijken. Selecteer dit apart van toegang tot mededelingen."
+        }
+      },
+      "automations": {
+        "title": "Automatiseringen",
+        "description": "Gebruik gebeurtenissen voor meldingen. Antwoorden is apart instelbaar voor beheerders en automatiseringen. De kaart is alleen om te lezen.",
+        "data": {
+          "activity_events": "Gebeurtenissen voor nieuwe mededelingen en chatberichten",
+          "allow_replies": "Antwoorden toestaan (beheerders en automatiseringen)"
+        },
+        "data_description": {
+          "activity_events": "Nieuwe activiteit wordt bij het ophalen gemeld. Na inschakelen of herstarten krijg je geen meldingen over eerdere berichten.",
+          "allow_replies": "Kies hierna de gesprekken. Antwoorden werkt via de actie parro.send_reply. Uitschakelen wist de selectie."
+        }
+      },
+      "rooms": {
+        "title": "Gesprekken kiezen",
+        "description": "Controleer de selectie voor je opslaat. Alleen de aangevinkte gesprekken blijven toegestaan. Opslaan verstuurt geen bericht.",
+        "data": {
+          "reply_rooms": "Gesprekken waarin je mag antwoorden"
+        },
+        "data_description": {
+          "reply_rooms": "Kies minstens één gesprek. Alleen actieve directe en familiegesprekken die antwoorden toestaan staan hier."
         }
       }
     },
     "error": {
       "invalid_viewers": "Selecteer alleen actieve Home Assistant-gebruikers uit de lijst.",
-      "invalid_rooms": "Vul maximaal 50 geldige numerieke gespreks-ID’s in."
+      "invalid_rooms": "Kies minimaal één en maximaal 50 gesprekken uit de lijst.",
+      "rooms_unavailable": "Gesprekken ophalen is mislukt. Probeer opnieuw of schakel antwoorden uit.",
+      "no_rooms": "Er zijn geen gesprekken waarin je mag antwoorden. Schakel antwoorden uit om verder te gaan."
     }
   },
   "entity": {

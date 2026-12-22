@@ -39,31 +39,72 @@
     "step": {
       "init": {
         "title": "Parro settings",
-        "description": "Configure polling and access. New features default to off. Child and image entities use normal Home Assistant access, not the Parro card user lists. New activity is detected during polling.",
+        "menu_options": {
+          "general": "General",
+          "family": "Family and photos",
+          "access": "Access and privacy",
+          "automations": "Automations"
+        }
+      },
+      "general": {
+        "title": "General",
+        "description": "Refresh counts and activity every 15 to 240 minutes.",
         "data": {
-          "poll_interval": "Polling interval (minutes)",
-          "dashboard_viewers": "Access to announcements and photos",
-          "chat_viewers": "Family users with access to conversations",
+          "poll_interval": "Polling interval (minutes)"
+        }
+      },
+      "family": {
+        "title": "Family and photos",
+        "description": "These devices and photos use regular Home Assistant permissions.",
+        "data": {
           "child_entities": "Create entities per child",
-          "photo_entities": "Expose photos as Home Assistant image entities",
-          "activity_events": "Enable events for new announcements and chat messages",
-          "allow_replies": "Allow sending replies (administrators and automations)",
-          "reply_rooms": "Conversation IDs allowed for replies"
+          "photo_entities": "Expose photos as Home Assistant image entities"
+        },
+        "data_description": {
+          "child_entities": "A calendar and group sensor per child; names are stored in the device registry.",
+          "photo_entities": "Six recent announcement photos and, with child devices enabled, profile photos. Anyone with access to the image entity can see the photo even without card access. Do not share photo links."
+        }
+      },
+      "access": {
+        "title": "Access and privacy",
+        "description": "Who can view the Parro panel and card? Administrators already have access. These choices do not restrict separate images or calendars.",
+        "data": {
+          "dashboard_viewers": "Access to announcements and photos",
+          "chat_viewers": "Conversations and their photos"
         },
         "data_description": {
           "dashboard_viewers": "These users may view announcements and photos from this Parro account. This does not grant access to private conversations.",
-          "chat_viewers": "These users may view direct conversations and their photos from this Parro account. Grant this separately from announcement access.",
-          "child_entities": "A calendar and group sensor per child; names are stored in the device registry.",
-          "photo_entities": "Profile photos (with child entities) and six recent announcement photos. Users with entity access can view these images. Do not share image URLs.",
-          "activity_events": "IDs and timestamps only. Enabling or restarting first establishes a silent baseline.",
-          "allow_replies": "Through parro.send_reply; direct and family conversations only. This option sends nothing automatically.",
-          "reply_rooms": "Use IDs from parro.get_chatrooms. Each conversation must be explicitly allowed."
+          "chat_viewers": "These users may view direct conversations and their photos from this Parro account. Grant this separately from announcement access."
+        }
+      },
+      "automations": {
+        "title": "Automations",
+        "description": "Use events for notifications. Replies are a separate option for administrators and automations. The card is read-only.",
+        "data": {
+          "activity_events": "Enable events for new announcements and chat messages",
+          "allow_replies": "Allow sending replies (administrators and automations)"
+        },
+        "data_description": {
+          "activity_events": "New activity is detected during polling. Enabling or restarting does not trigger events for existing messages.",
+          "allow_replies": "Select conversations in the next step. Use the parro.send_reply action to reply. Turning this off clears your selection."
+        }
+      },
+      "rooms": {
+        "title": "Select conversations",
+        "description": "Review before saving. Only checked conversations remain allowed. Saving does not send a message.",
+        "data": {
+          "reply_rooms": "Conversations where replies are allowed"
+        },
+        "data_description": {
+          "reply_rooms": "Choose at least one conversation. Only active direct and family conversations that allow replies are listed."
         }
       }
     },
     "error": {
       "invalid_viewers": "Select only active Home Assistant users from the list.",
-      "invalid_rooms": "Enter up to 50 valid numeric conversation IDs."
+      "invalid_rooms": "Select between 1 and 50 conversations from the list.",
+      "rooms_unavailable": "Unable to load conversations. Try again or turn off replies.",
+      "no_rooms": "No conversations allow replies. Turn off replies to continue."
     }
   },
   "entity": {

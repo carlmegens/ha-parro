@@ -789,6 +789,17 @@ class ParroApi:
 
         return await self._async_call(fetch)
 
+    async def async_reply_choices(self) -> dict[str, str]:
+        """Only return labels for rooms eligible for an explicit reply."""
+        from .models import ParroChatRoom
+
+        rows = await self._async_call(lambda client: client._items_paged("/chatroom", MAX_LIMIT))
+        return {
+            str(room.room_id): room.name.strip()[:160]
+            for row in rows[:MAX_LIMIT]
+            if (room := ParroChatRoom.from_api(row)) and room.can_reply
+        }
+
     async def async_send_reply(self, chatroom_id: str, text: str):
         """Recheck membership and room policy, then attempt exactly one POST."""
         from .models import ParroChatRoom

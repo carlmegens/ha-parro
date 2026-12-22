@@ -158,11 +158,18 @@ async def test_reauth_validates_real_account(hass, config_entry, account_id):
         reload.assert_not_called()
 
 
+async def open_section(hass, config_entry, section):
+    menu = await hass.config_entries.options.async_init(config_entry.entry_id)
+    return await hass.config_entries.options.async_configure(
+        menu["flow_id"], {"next_step_id": section}
+    )
+
+
 @pytest.mark.parametrize("interval", [15, 30, 240])
 async def test_poll_options(hass, config_entry, interval):
     config_entry.add_to_hass(hass)
-    result = await hass.config_entries.options.async_init(config_entry.entry_id)
-    assert result["step_id"] == "init"
+    result = await open_section(hass, config_entry, "general")
+    assert result["step_id"] == "general"
     result = await hass.config_entries.options.async_configure(
         result["flow_id"], {"poll_interval": interval}
     )
@@ -175,35 +182,33 @@ async def test_poll_options_reject_outside_bounds(hass, config_entry, interval):
     import voluptuous as vol
 
     config_entry.add_to_hass(hass)
-    result = await hass.config_entries.options.async_init(config_entry.entry_id)
+    result = await open_section(hass, config_entry, "general")
     with pytest.raises(vol.Invalid):
         result["data_schema"]({"poll_interval": interval})
 
 
 async def test_options_select_and_remove_dashboard_viewers(hass, config_entry, hass_read_only_user):
     config_entry.add_to_hass(hass)
-    result = await hass.config_entries.options.async_init(config_entry.entry_id)
+    result = await open_section(hass, config_entry, "access")
     result = await hass.config_entries.options.async_configure(
-        result["flow_id"], {"poll_interval": 30, "dashboard_viewers": [hass_read_only_user.id]}
+        result["flow_id"], {"dashboard_viewers": [hass_read_only_user.id]}
     )
     assert result["type"] is data_entry_flow.FlowResultType.CREATE_ENTRY
     assert config_entry.options["dashboard_viewers"] == [hass_read_only_user.id]
-    result = await hass.config_entries.options.async_init(config_entry.entry_id)
-    assert result["data_schema"]({"poll_interval": 15})["dashboard_viewers"] == [
-        hass_read_only_user.id
-    ]
+    result = await open_section(hass, config_entry, "access")
+    assert result["data_schema"]({})["dashboard_viewers"] == [hass_read_only_user.id]
     result = await hass.config_entries.options.async_configure(
-        result["flow_id"], {"poll_interval": 15, "dashboard_viewers": []}
+        result["flow_id"], {"dashboard_viewers": []}
     )
     assert config_entry.options["dashboard_viewers"] == []
 
 
 async def test_options_rechecks_users_on_submit(hass, config_entry, hass_read_only_user):
     config_entry.add_to_hass(hass)
-    result = await hass.config_entries.options.async_init(config_entry.entry_id)
+    result = await open_section(hass, config_entry, "access")
     await hass.auth.async_update_user(hass_read_only_user, is_active=False)
     result = await hass.config_entries.options.async_configure(
-        result["flow_id"], {"poll_interval": 30, "dashboard_viewers": [hass_read_only_user.id]}
+        result["flow_id"], {"dashboard_viewers": [hass_read_only_user.id]}
     )
     assert result["type"] is data_entry_flow.FlowResultType.FORM
     assert result["errors"] == {"dashboard_viewers": "invalid_viewers"}
@@ -218,12 +223,12 @@ async def test_options_only_lists_eligible_users(
 
     disabled = MockUser(is_active=False).add_to_hass(hass)
     config_entry.add_to_hass(hass)
-    result = await hass.config_entries.options.async_init(config_entry.entry_id)
+    result = await open_section(hass, config_entry, "access")
     schema = result["data_schema"]
-    assert schema({"poll_interval": 30, "dashboard_viewers": [hass_read_only_user.id]})
+    assert schema({"dashboard_viewers": [hass_read_only_user.id]})
     for user_id in [hass_admin_user.id, hass_supervisor_user.id, disabled.id, "unknown"]:
         with pytest.raises(vol.Invalid):
-            schema({"poll_interval": 30, "dashboard_viewers": [user_id]})
+            schema({"dashboard_viewers": [user_id]})
 
 
 async def test_chat_viewers_are_opt_in_and_can_be_revoked(hass, config_entry, hass_read_only_user):
@@ -231,58 +236,88 @@ async def test_chat_viewers_are_opt_in_and_can_be_revoked(hass, config_entry, ha
     hass.config_entries.async_update_entry(
         config_entry, options={"dashboard_viewers": [hass_read_only_user.id]}
     )
-    result = await hass.config_entries.options.async_init(config_entry.entry_id)
-    assert result["data_schema"]({"poll_interval": 30})["chat_viewers"] == []
+    result = await open_section(hass, config_entry, "access")
+    assert result["data_schema"]({})["chat_viewers"] == []
     await hass.config_entries.options.async_configure(
         result["flow_id"],
-        {"poll_interval": 30, "dashboard_viewers": [], "chat_viewers": [hass_read_only_user.id]},
+        {"dashboard_viewers": [], "chat_viewers": [hass_read_only_user.id]},
     )
     assert config_entry.options["chat_viewers"] == [hass_read_only_user.id]
     assert config_entry.options["dashboard_viewers"] == []
-    result = await hass.config_entries.options.async_init(config_entry.entry_id)
-    await hass.config_entries.options.async_configure(
-        result["flow_id"], {"poll_interval": 30, "chat_viewers": []}
-    )
+    result = await open_section(hass, config_entry, "access")
+    await hass.config_entries.options.async_configure(result["flow_id"], {"chat_viewers": []})
     assert config_entry.options["chat_viewers"] == []
 
 
 async def test_chat_viewers_revalidated_on_submit(hass, config_entry, hass_read_only_user):
     config_entry.add_to_hass(hass)
-    result = await hass.config_entries.options.async_init(config_entry.entry_id)
+    result = await open_section(hass, config_entry, "access")
     await hass.auth.async_update_user(hass_read_only_user, is_active=False)
     result = await hass.config_entries.options.async_configure(
-        result["flow_id"], {"poll_interval": 30, "chat_viewers": [hass_read_only_user.id]}
+        result["flow_id"], {"chat_viewers": [hass_read_only_user.id]}
     )
     assert result["errors"] == {"chat_viewers": "invalid_viewers"}
     assert not config_entry.options
 
 
-async def test_new_features_default_off_and_can_be_enabled(hass, config_entry):
+async def test_family_settings_preserve_access_and_polling(hass, config_entry):
     config_entry.add_to_hass(hass)
-    result = await hass.config_entries.options.async_init(config_entry.entry_id)
-    defaults = result["data_schema"]({"poll_interval": 30})
-    for key in ("child_entities", "photo_entities", "activity_events", "allow_replies"):
-        assert defaults[key] is False
-    result = await hass.config_entries.options.async_configure(
-        result["flow_id"],
-        {
-            "poll_interval": 30,
-            "child_entities": True,
-            "photo_entities": True,
-            "activity_events": True,
-            "allow_replies": True,
-            "reply_rooms": ["42"],
-        },
+    previous = {"poll_interval": 75, "chat_viewers": ["existing"], "reply_rooms": ["42"]}
+    hass.config_entries.async_update_entry(config_entry, options=previous)
+    form = await open_section(hass, config_entry, "family")
+    assert form["data_schema"]({}) == {"child_entities": False, "photo_entities": False}
+    await hass.config_entries.options.async_configure(
+        form["flow_id"], {"child_entities": True, "photo_entities": True}
     )
-    assert result["type"] is data_entry_flow.FlowResultType.CREATE_ENTRY
-    assert config_entry.options["reply_rooms"] == ["42"]
+    assert config_entry.options == {**previous, "child_entities": True, "photo_entities": True}
 
 
-@pytest.mark.parametrize("rooms", [["../room"], ["0"], ["1"] * 51])
-async def test_reply_room_options_validate_ids(hass, config_entry, rooms):
+async def test_reply_room_selection_is_explicit_and_atomic(hass, config_entry, mock_api):
+    import voluptuous as vol
+
     config_entry.add_to_hass(hass)
-    result = await hass.config_entries.options.async_init(config_entry.entry_id)
-    result = await hass.config_entries.options.async_configure(
-        result["flow_id"], {"poll_interval": 30, "allow_replies": True, "reply_rooms": rooms}
+    config_entry.runtime_data = AsyncMock(api=mock_api)
+    mock_api.async_reply_choices.return_value = {"42": "Teacher", "43": "Family"}
+    form = await open_section(hass, config_entry, "automations")
+    assert form["data_schema"]({}) == {"activity_events": False, "allow_replies": False}
+    mock_api.async_reply_choices.assert_not_called()
+    rooms = await hass.config_entries.options.async_configure(
+        form["flow_id"], {"activity_events": True, "allow_replies": True}
     )
-    assert result["errors"] == {"reply_rooms": "invalid_rooms"}
+    assert rooms["step_id"] == "rooms"
+    assert not config_entry.options
+    for invalid in [["../room"], ["0"], ["44"]]:
+        with pytest.raises(vol.Invalid):
+            rooms["data_schema"]({"reply_rooms": invalid})
+    invalid = await hass.config_entries.options.async_configure(
+        form["flow_id"], {"reply_rooms": []}
+    )
+    assert invalid["errors"] == {"reply_rooms": "invalid_rooms"}
+    assert not config_entry.options
+    await hass.config_entries.options.async_configure(form["flow_id"], {"reply_rooms": ["42"]})
+    assert config_entry.options == {
+        "allow_replies": True,
+        "activity_events": True,
+        "reply_rooms": ["42"],
+    }
+    form = await open_section(hass, config_entry, "automations")
+    await hass.config_entries.options.async_configure(form["flow_id"], {"allow_replies": False})
+    assert not config_entry.options["reply_rooms"]
+    assert config_entry.options["activity_events"]
+    mock_api.async_reply_choices.assert_awaited_once()
+    mock_api.async_send_reply.assert_not_called()
+
+
+@pytest.mark.parametrize("unavailable", [True, False])
+async def test_no_reply_choices_preserves_options(hass, config_entry, mock_api, unavailable):
+    config_entry.add_to_hass(hass)
+    config_entry.runtime_data = AsyncMock(api=mock_api)
+    mock_api.async_reply_choices.return_value = {}
+    if unavailable:
+        mock_api.async_reply_choices.side_effect = ParroError("private")
+    form = await open_section(hass, config_entry, "automations")
+    result = await hass.config_entries.options.async_configure(
+        form["flow_id"], {"allow_replies": True}
+    )
+    assert result["errors"] == {"base": "rooms_unavailable" if unavailable else "no_rooms"}
+    assert not config_entry.options

@@ -3,7 +3,7 @@ import {createRequire} from 'node:module';
 import {mkdir} from 'node:fs/promises';
 const {chromium}=createRequire(import.meta.url)('playwright');
 const base=process.env.PARRO_PREVIEW_URL||'http://127.0.0.1:8766/tests/frontend/index.html';
-const browser=await chromium.launch({headless:true});
+const browser=await chromium.launch({headless:true,channel:process.env.PARRO_BROWSER_CHANNEL || undefined});
 const page=await browser.newPage({viewport:{width:1100,height:1000}});
 let passed=0;
 async function test(name,fn){try{await fn();passed++;console.log(`PASS ${name}`);}catch(error){console.error(`FAIL ${name}`);throw error;}}
@@ -109,14 +109,14 @@ try {
   await ready('?source=messages');assert.equal(await count('article'),0);
   assert.equal(await page.evaluate(()=>fixture.calls.filter(x=>x.type==='parro/messages').length),0);
   assert.ok(await page.evaluate(()=>fixture.calls.some(x=>x.type==='parro/accounts'&&x.source==='messages')));
-  await page.locator('parro-card >> #conversation').selectOption('101');await page.waitForFunction(()=>card._data?.items.length===2);await page.waitForFunction(()=>card._urls.size===1);
+  await page.locator('parro-card >> #room-101').click();await page.waitForFunction(()=>card._data?.items.length===2);await page.waitForFunction(()=>card._urls.size===1);
   assert.ok(await page.evaluate(()=>fixture.calls.filter(x=>x.type==='parro/messages').every(x=>x.chatroom_id==='101'&&x.limit<=20)));
   assert.ok(await page.evaluate(()=>fixture.photoCalls.every(x=>/\/chat_image\/[A-Za-z0-9_-]{32}$/.test(x))));
   const before=await page.evaluate(()=>fixture.calls.length);await page.evaluate(()=>{for(let i=0;i<20;i++)card.hass=makeHass();});assert.equal(await page.evaluate(()=>fixture.calls.length),before);
  });
  await test('late messages cannot cross a room or source change',async()=>{
   await ready('?source=messages');await page.evaluate(()=>fixture.pendingTypes=['parro/messages']);
-  await page.locator('parro-card >> #conversation').selectOption('101');await page.waitForFunction(()=>fixture.deferred.length===1);
+  await page.locator('parro-card >> #room-101').click();await page.waitForFunction(()=>fixture.deferred.length===1);
   await page.evaluate(()=>card._selectRoom('202'));await page.waitForFunction(()=>fixture.deferred.length===2);
   await page.evaluate(()=>fixture.deferred[0].resolve({items:[{id:'1',contents:'OLD ROOM SECRET',images:[]}]}));
   await page.waitForTimeout(20);assert.equal(await count('article'),0);
@@ -140,7 +140,7 @@ try {
  });
  await test('HA more-info properties select content and clear on entity change',async()=>{
   await ready('?surface=popup&source=messages');assert.equal(await page.evaluate(()=>card._config.source),'messages');assert.equal(await count('article'),0);
-  await page.locator('more-info-parro >> #conversation').selectOption('101');await page.waitForFunction(()=>card._urls.size===1);
+  await page.locator('more-info-parro >> #room-101').click();await page.waitForFunction(()=>card._urls.size===1);
   const before=await page.evaluate(()=>fixture.calls.length);await page.evaluate(()=>{for(let i=0;i<20;i++){surface.hass=makeHass();surface.stateObj={...surface._stateObj,state:String(i)};}});assert.equal(await page.evaluate(()=>fixture.calls.length),before);
   assert.match(await page.locator('more-info-parro >> .surface-link a').getAttribute('href'),/^\/parro\/example-account\?source=messages$/);
   await page.evaluate(()=>surface.stateObj={attributes:{parro_config_entry_id:'second-account',parro_source:'announcements'}});
@@ -149,13 +149,13 @@ try {
  });
  await test('popup retains picker and refresh focus without stealing it after loading',async()=>{
   await ready('?surface=popup&source=messages');
-  const picker=page.locator('parro-card >> #conversation');await picker.focus();await picker.selectOption('101');
+  await page.locator('#room-101').click();const picker=page.locator('#back-rooms');
   await page.waitForFunction(()=>card._data?.items.length===2&&!card._loading);
   assert.equal(await picker.evaluate(el=>el.getRootNode().activeElement===el),true);
   const refresh=page.locator('parro-card >> #refresh');await refresh.focus();await page.keyboard.press('Enter');
   await page.waitForFunction(()=>!card._loading);
   assert.equal(await refresh.evaluate(el=>el.getRootNode().activeElement===el),true);
-  await page.evaluate(()=>fixture.pendingTypes=['parro/messages']);await picker.focus();await picker.selectOption('202');
+  await page.evaluate(()=>fixture.pendingTypes=['parro/messages']);await picker.click();await page.locator('#room-202').click();
   await page.waitForFunction(()=>fixture.deferred.length===1);
   const link=page.locator('more-info-parro >> .surface-link a');await link.focus();
   await page.evaluate(()=>fixture.deferred[0].resolve({items:fixture.chatItems['202']}));
@@ -168,12 +168,12 @@ try {
   await page.locator('parro-panel >> #tab-announcements').focus();await page.keyboard.press('ArrowRight');await page.waitForFunction(()=>card._error==='chooseConversation');
   assert.equal(await page.locator('parro-panel >> #tab-messages').getAttribute('aria-selected'),'true');
   assert.equal(await page.evaluate(()=>fixture.calls.filter(x=>x.type==='parro/messages').length),0);
-  await page.locator('parro-panel >> #conversation').selectOption('202');await page.waitForFunction(()=>card._data?.items[0]?.id==='2001');
+  await page.locator('parro-panel >> #room-202').click();await page.waitForFunction(()=>card._data?.items[0]?.id==='2001');
   await page.evaluate(()=>surface.route={path:'/second-account'});await page.waitForFunction(()=>card._config.config_entry_id==='second-account'&&!card._loading);
   assert.equal(await count('article'),0);assert.equal(await page.locator('parro-panel >> .panel-toolbar a').getAttribute('href'),'/config/integrations/integration/parro');
  });
  await test('panel can choose an authorized account when route has none',async()=>{
-  await ready('?surface=panel&chooseAccount=1');await page.waitForFunction(()=>surface._accounts.length===2);
+  await page.goto(base+'?surface=panel&chooseAccount=1');await page.waitForFunction(()=>surface._accounts.length===2);
   await page.locator('parro-panel >> #panel-account').selectOption('example-account');await page.waitForFunction(()=>card._data?.items.length===3);
   assert.equal(await page.evaluate(()=>card._config.config_entry_id),'example-account');
  });
@@ -181,7 +181,7 @@ try {
   for(const [query,label] of [['?source=messages&state=noConversations','Geen gesprekken'],['?source=messages&room=101&state=empty','Geen berichten'],['?source=messages&room=999','Gesprek niet beschikbaar']]) {
    await ready(query);assert.equal(await count('article'),0);assert.ok((await page.locator('parro-card >> ha-card').innerText()).includes(label));
   }
-  await ready('?source=messages');await page.locator('parro-card >> #conversation').selectOption('101');await page.waitForFunction(()=>card._data?.items.length===2);
+  await ready('?source=messages');await page.locator('parro-card >> #room-101').click();await page.waitForFunction(()=>card._data?.items.length===2);
   await page.evaluate(()=>card.hass=makeHass('another-user'));await page.waitForFunction(()=>card._error==='chooseConversation');assert.equal(await count('article'),0);
  });
  await test('calendar popup uses the native authenticated calendar endpoint and handles state updates',async()=>{
@@ -230,6 +230,7 @@ try {
   assert.equal(await page.locator('more-info-parro-calendar >> article').count(),0);
   assert.match(await page.locator('more-info-parro-calendar >> .calendar-list').innerText(),/niet worden opgehaald/);
   assert.ok(!(await page.locator('more-info-parro-calendar').innerText()).includes('private raw error'));
+  assert.equal(await page.getByRole('button',{name:'Opnieuw proberen'}).innerText(),'Opnieuw proberen');
   await page.evaluate(()=>fixture.state='ready');await page.getByRole('button',{name:'Opnieuw proberen'}).click();
   await page.waitForFunction(()=>card._events.length===3);
  });
@@ -302,10 +303,61 @@ try {
   assert.match(await page.evaluate(()=>fixture.apiCalls.at(-1).path),/^calendars\/calendar.renamed\?/);
   await page.evaluate(()=>surface.remove());assert.equal(await page.evaluate(()=>surface._calendar._events.length),0);
  });
+ await test('inbox shows unread counts before opening, and back clears private photos',async()=>{
+  await ready('?surface=panel&source=messages');
+  assert.match(await page.locator('.room').first().innerText(),/2 ongelezen/);
+  assert.doesNotMatch(await page.locator('#room-202').innerText(),/ongelezen/);
+  assert.equal(await page.evaluate(()=>fixture.calls.some(x=>x.type==='parro/messages')),false);
+  await page.locator('#room-101').click();await page.waitForFunction(()=>card._urls.size===1);
+  await page.locator('#back-rooms').click();await page.locator('#room-101').waitFor();
+  assert.equal(await page.evaluate(()=>card._urls.size),0);
+  assert.equal(await count('article'),0);
+  assert.equal(await page.evaluate(()=>card.shadowRoot.activeElement?.id),'room-101');
+ });
+ await test('refresh retains an expanded post and focus even when a new post arrives',async()=>{
+  await ready();assert.equal(await count('.toggle'),1);
+  const toggle=page.locator('.toggle').first();await toggle.click();
+  await page.evaluate(async()=>{fixture.items.unshift({id:'extra',contents:'Short'});await card._load(true)});
+  assert.equal(await toggle.getAttribute('aria-expanded'),'true');
+  assert.equal(await toggle.evaluate(el=>el.getRootNode().activeElement===el),true);
+  assert.match(await page.locator('.body').nth(1).innerText(),/handig/);
+ });
+ await test('calendar distinguishes today and tomorrow using the Home Assistant day',async()=>{
+  await ready('?surface=calendar');
+  await page.evaluate(async()=>{
+   const day=Date.parse(card._dayKey(new Date()));
+   const date=n=>new Date(day+n*86400000).toISOString().slice(0,10);
+   fixture.calendarEvents=[0,1].map(n=>({summary:'School',start:{date:date(n)},end:{date:date(n+1)}}));
+   await card._load();
+  });
+  assert.deepEqual(await page.locator('.relative-day').allTextContents(),['Vandaag','Morgen']);
+ });
+ await test('gallery supports arrow keys, escape and focus return',async()=>{
+  await ready();await page.waitForFunction(()=>card._urls.size>=2);
+  await page.locator('.photo').first().click();await page.keyboard.press('ArrowRight');
+  assert.match(await page.locator('.gallery-nav').innerText(),/2 \/ 2/);
+  await page.keyboard.press('Escape');assert.equal(await count('.enlarged'),0);
+  assert.equal(await page.locator('.photo').nth(1).evaluate(el=>el.getRootNode().activeElement===el),true);
+ });
+ await test('panel keeps authorized choices across tabs and clears them after revocation',async()=>{
+  await page.goto(base+'?surface=panel&chooseAccount=1');
+  await page.locator('#panel-account').selectOption('example-account');
+  await page.locator('#tab-messages').click();await page.locator('#room-101').click();
+  await page.waitForFunction(()=>card._data?.items.length===2);
+  await page.locator('#tab-calendar').click();await page.waitForFunction(()=>surface._calendar._events.length===3);
+  assert.equal(await page.locator('#panel-account').inputValue(),'example-account');
+  await page.locator('#tab-messages').click();await page.waitForFunction(()=>card._data?.items.length===2);
+  await page.locator('#tab-announcements').click();
+  await page.evaluate(()=>fixture.chatAllowed=false);
+  await page.locator('#tab-messages').click();await page.waitForFunction(()=>surface._account==='');
+  assert.equal(await count('article'),0);
+  assert.equal(await page.evaluate(()=>card._urls.size),0);
+ });
  if(!process.env.PARRO_SKIP_SCREENSHOTS) {
  // One batched visual inspection: desktop/light + mobile/dark + editor + loading/error.
  const artifacts=new URL('./artifacts/',import.meta.url);await mkdir(artifacts,{recursive:true});
  for(const shot of [
+  {name:'inbox-mobile',width:390,height:750,query:'?surface=panel&source=messages'},
   {name:'agenda-panel-desktop',width:1100,height:950,query:'?surface=panel&source=calendar'},
   {name:'agenda-panel-mobile',width:390,height:850,query:'?surface=panel&source=calendar&theme=dark'},
   {name:'calendar-desktop',width:700,height:850,query:'?surface=calendar'},
@@ -323,7 +375,8 @@ try {
   await page.setViewportSize({width:shot.width,height:shot.height});await page.goto(base+shot.query);
   if(shot.name.startsWith('agenda-panel'))await page.waitForFunction(()=>surface._calendar._started&&!surface._calendar._loading);
   else if(shot.name!=='loading')await page.waitForFunction(()=>card._started&&!card._loading);
-  if(shot.selectRoom){await page.locator('parro-card >> #conversation').selectOption(shot.selectRoom);await page.waitForFunction(()=>card._data?.items.length>0);}
+  if(shot.selectRoom){await page.locator('#room-'+shot.selectRoom).click();await page.waitForFunction(()=>card._data?.items.length>0);}
+  if(shot.selectRoom || shot.query.includes('room=101')) await page.waitForFunction(()=>card.shadowRoot.querySelector('.photo img')?.naturalWidth>0);
   await page.waitForTimeout(100);await page.screenshot({path:new URL(shot.name+'.png',artifacts).pathname,fullPage:true});
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`No horizontal overflow: ${shot.name}`);
  }

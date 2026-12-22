@@ -142,42 +142,24 @@ class ParroConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
 
 class ParroOptionsFlow(config_entries.OptionsFlow):
-    """Configure polling and explicit read access to the account dashboard."""
+    """Edit one section at a time without overwriting other settings."""
 
-    async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        users = [
-            user
-            for user in await self.hass.auth.async_get_users()
-            if user.is_active and not user.is_admin and not user.system_generated
-        ]
-        user_ids = {user.id for user in users}
-        errors: dict[str, str] = {}
+    _pending: dict[str, Any]
+    _choices: dict[str, str]
+
+    async def async_step_init(self, user_input=None) -> ConfigFlowResult:
+        return self.async_show_menu(
+            step_id="init", menu_options=["general", "family", "access", "automations"]
+        )
+
+    def _save(self, changes):
+        return self.async_create_entry(title="", data={**self.config_entry.options, **changes})
+
+    async def async_step_general(self, user_input=None) -> ConfigFlowResult:
         if user_input is not None:
-            data = dict(user_input)
-            for key in (CONF_DASHBOARD_VIEWERS, CONF_CHAT_VIEWERS):
-                viewers = user_input.get(key, [])
-                if not isinstance(viewers, list) or any(
-                    viewer not in user_ids for viewer in viewers
-                ):
-                    errors[key] = "invalid_viewers"
-                else:
-                    data[key] = list(dict.fromkeys(viewers))
-            rooms = data.get(CONF_REPLY_ROOMS, [])
-            import re
-
-            if (
-                not isinstance(rooms, list)
-                or len(rooms) > 50
-                or any(
-                    not isinstance(room, str) or not re.fullmatch(r"[1-9][0-9]{0,19}", room)
-                    for room in rooms
-                )
-            ):
-                errors[CONF_REPLY_ROOMS] = "invalid_rooms"
-            if not errors:
-                return self.async_create_entry(title="", data=data)
+            return self._save(user_input)
         return self.async_show_form(
-            step_id="init",
+            step_id="general",
             data_schema=vol.Schema(
                 {
                     vol.Required(
@@ -187,49 +169,114 @@ class ParroOptionsFlow(config_entries.OptionsFlow):
                         ),
                     ): vol.All(
                         vol.Coerce(int), vol.Range(min=MIN_POLL_INTERVAL, max=MAX_POLL_INTERVAL)
-                    ),
-                    **{
-                        vol.Optional(
-                            key, default=self.config_entry.options.get(key, False)
-                        ): selector.BooleanSelector()
-                        for key in (
-                            CONF_CHILD_ENTITIES,
-                            CONF_PHOTO_ENTITIES,
-                            CONF_ACTIVITY_EVENTS,
-                            CONF_ALLOW_REPLIES,
-                        )
-                    },
+                    )
+                }
+            ),
+        )
+
+    def _switches(self, step, *keys, errors=None):
+        return self.async_show_form(
+            step_id=step,
+            data_schema=vol.Schema(
+                {
                     vol.Optional(
-                        CONF_REPLY_ROOMS,
-                        default=self.config_entry.options.get(CONF_REPLY_ROOMS, []),
+                        key, default=self.config_entry.options.get(key, False)
+                    ): selector.BooleanSelector()
+                    for key in keys
+                }
+            ),
+            errors=errors or {},
+        )
+
+    async def async_step_family(self, user_input=None) -> ConfigFlowResult:
+        if user_input is not None:
+            return self._save(user_input)
+        return self._switches("family", CONF_CHILD_ENTITIES, CONF_PHOTO_ENTITIES)
+
+    async def async_step_access(self, user_input=None) -> ConfigFlowResult:
+        users = [
+            user
+            for user in await self.hass.auth.async_get_users()
+            if user.is_active and not user.is_admin and not user.system_generated
+        ]
+        ids = {user.id for user in users}
+        keys = (CONF_DASHBOARD_VIEWERS, CONF_CHAT_VIEWERS)
+        errors = {}
+        if user_input is not None:
+            for key in keys:
+                if any(viewer not in ids for viewer in user_input.get(key, [])):
+                    errors[key] = "invalid_viewers"
+            if not errors:
+                return self._save(
+                    {key: list(dict.fromkeys(user_input.get(key, []))) for key in keys}
+                )
+        return self.async_show_form(
+            step_id="access",
+            data_schema=vol.Schema(
+                {
+                    vol.Optional(
+                        key, default=[v for v in self.config_entry.options.get(key, []) if v in ids]
                     ): selector.SelectSelector(
                         selector.SelectSelectorConfig(
-                            options=[],
+                            options=[{"value": u.id, "label": u.name or u.id} for u in users],
                             multiple=True,
-                            custom_value=True,
                             mode=selector.SelectSelectorMode.DROPDOWN,
                         )
-                    ),
-                    **{
-                        vol.Optional(
-                            key,
-                            default=[
-                                viewer
-                                for viewer in self.config_entry.options.get(key, [])
-                                if viewer in user_ids
-                            ],
-                        ): selector.SelectSelector(
-                            selector.SelectSelectorConfig(
-                                options=[
-                                    {"value": user.id, "label": user.name or user.id}
-                                    for user in users
-                                ],
-                                multiple=True,
-                                mode=selector.SelectSelectorMode.DROPDOWN,
-                            )
+                    )
+                    for key in keys
+                }
+            ),
+            errors=errors,
+        )
+
+    async def async_step_automations(self, user_input=None) -> ConfigFlowResult:
+        errors = {}
+        if user_input is not None:
+            if not user_input.get(CONF_ALLOW_REPLIES):
+                return self._save({**user_input, CONF_REPLY_ROOMS: []})
+            runtime = getattr(self.config_entry, "runtime_data", None)
+            try:
+                if runtime is None:
+                    raise ParroError("Not loaded")
+                self._choices = await runtime.api.async_reply_choices()
+            except ParroError:
+                errors["base"] = "rooms_unavailable"
+            else:
+                if self._choices:
+                    self._pending = user_input
+                    return await self.async_step_rooms()
+                errors["base"] = "no_rooms"
+        return self._switches(
+            "automations", CONF_ACTIVITY_EVENTS, CONF_ALLOW_REPLIES, errors=errors
+        )
+
+    async def async_step_rooms(self, user_input=None) -> ConfigFlowResult:
+        errors = {}
+        if user_input is not None:
+            selected = list(dict.fromkeys(user_input.get(CONF_REPLY_ROOMS, [])))
+            if selected and len(selected) <= 50 and all(key in self._choices for key in selected):
+                return self._save({**self._pending, CONF_REPLY_ROOMS: selected})
+            errors[CONF_REPLY_ROOMS] = "invalid_rooms"
+        names = list(self._choices.values())
+        choices = [
+            {
+                "value": key,
+                "label": name if name and names.count(name) == 1 else f"{name} (#{key})".strip(),
+            }
+            for key, name in self._choices.items()
+        ]
+        previous = self.config_entry.options.get(CONF_REPLY_ROOMS, [])
+        return self.async_show_form(
+            step_id="rooms",
+            data_schema=vol.Schema(
+                {
+                    vol.Required(
+                        CONF_REPLY_ROOMS, default=[v for v in previous if v in self._choices]
+                    ): selector.SelectSelector(
+                        selector.SelectSelectorConfig(
+                            options=choices, multiple=True, mode=selector.SelectSelectorMode.LIST
                         )
-                        for key in (CONF_DASHBOARD_VIEWERS, CONF_CHAT_VIEWERS)
-                    },
+                    )
                 }
             ),
             errors=errors,

@@ -27,6 +27,7 @@ def transport(monkeypatch):
                         {
                             "links": [{"rel": "self", "id": 42}],
                             "type": replies["type"],
+                            "title": "School",
                             "repliesEnabled": replies["enabled"],
                         }
                     ]
@@ -117,4 +118,22 @@ async def test_native_calendar_query_is_bounded(hass, transport):
     with pytest.raises(ParroError, match="limit"):
         await api.async_get_child_events(now, now + timedelta(days=365))
     assert len([r for r in requests if r.url.path.endswith("/event")]) == 40
+    await api.async_close()
+
+
+@pytest.mark.parametrize(
+    "kind,enabled,visible",
+    [
+        ("SINGLE", True, True),
+        ("FAMILY", True, True),
+        ("GROUP", True, False),
+        ("SINGLE", False, False),
+    ],
+)
+async def test_reply_choices_filter_before_display(hass, transport, kind, enabled, visible):
+    requests, replies = transport
+    replies.update(type=kind, enabled=enabled)
+    api = ParroApi(hass, {"access_token": "synthetic"}, "1", lambda _: None)
+    assert await api.async_reply_choices() == ({"42": "School"} if visible else {})
+    assert all(r.method == "GET" and "/chatmessage" not in r.url.path for r in requests)
     await api.async_close()

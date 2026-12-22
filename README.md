@@ -10,6 +10,10 @@ Schoolmededelingen, gesprekken, beschikbare foto's en schoolafspraken openen van
 
 **Versie 1.1.0 is de nieuwste stabiele release.** Mededelingen, gesprekken, foto’s en de schoolagenda zijn beschikbaar vanuit het Parro-apparaat en het meegeleverde Parro-scherm. Schoolafspraken werken ook in de gewone Home Assistant-agenda, op eigen dashboards en in automatiseringen.
 
+## Testversie 1.2.0b1
+
+De testversie bevat een gesprekslijst met ongelezen aantallen, een fotogalerij, een beter leesbare agenda en vernieuwde instellingen. Kies in Marketplace of HACS de testversie **v1.2.0b1** als je deze wilt proberen. Herstart daarna Home Assistant en herlaad de browserpagina. Bestaande entiteiten, acties en dashboardconfiguraties blijven bruikbaar. De instructies hieronder over de nieuwe bediening gelden voor de testversie. [Handleiding voor stabiele versie 1.1.0](https://github.com/carlmegens/ha-parro/blob/v1.1.0/README.md).
+
 ## Installeren via Marketplace of HACS
 
 Vereist: Home Assistant Core **2026.8.3 of nieuwer**, Marketplace (vanaf Home Assistant 2026.11) of HACS en een Parro-/ParnasSys-account met de gewenste schoolinformatie. De knop hierboven opent Parro in de Marketplace of HACS van je eigen Home Assistant.
@@ -36,7 +40,11 @@ De beschreven grenzen voor geschiedenis, bijlagen, agenda-inhoud en aanmelding b
 
 1. Open **Instellingen → Apparaten en diensten → Parro** en open het gekoppelde Parro-apparaat of de gekoppelde dienst.
 2. Klik op **Ongelezen mededelingen** voor de mededelingen met beschikbare foto's.
-3. Klik op **Ongelezen gesprekken** om een gesprek te kiezen en recente berichten te lezen.
+3. Klik op **Gesprekken met ongelezen berichten** om een gesprek te kiezen en recente berichten te lezen.
+
+In de gesprekslijst staan gesprekken met ongelezen berichten vooraan. Het aantal per gesprek verschijnt als Parro dat meestuurt. Kies een gesprek om de inhoud te laden of gebruik **Alle gesprekken** om terug te gaan. Een kaart met een vast ingesteld gesprek opent dit gesprek direct. De link **Open Parro-overzicht** staat bovenaan de pop-up.
+
+Gebruik **Lees verder** bij lange berichten. Een geopend bericht met hetzelfde ID blijft bij verversen open. Bij meerdere geladen foto’s blader je met **Vorige foto** en **Volgende foto** of de pijltjestoetsen. Met Escape sluit je de foto.
 
 De twee bestaande tellers blijven gewone tellers. De pop-up haalt de inhoud afzonderlijk op voor het account van dat apparaat. De lijst is begrensd; de weergave toont geen volledig archief en is niet beperkt tot ongelezen inhoud.
 
@@ -44,7 +52,7 @@ De apparaatpagina biedt ook een knop om de gekoppelde Parro-weergave te openen. 
 
 ## Optionele functies per gezin (vanaf 1.1.0)
 
-Deze functies zijn beschikbaar in de [stabiele release 1.1.0](https://github.com/carlmegens/ha-parro/releases/tag/v1.1.0). Werk bij via Marketplace/HACS en herstart Home Assistant. Ook vanuit 1.1.0b1 of 1.1.0b2 kun je direct bijwerken; bestaande instellingen blijven behouden. Een testversie selecteren is niet meer nodig.
+Onder **Configureren** kies je in 1.2 een onderdeel. **Algemeen** regelt het ophaalinterval, **Gezin en foto’s** de apparaten en afbeeldingen, **Toegang en privacy** de kijkrechten en **Automatiseringen** de gebeurtenissen en antwoorden. Je slaat elk onderdeel apart op.
 
 De uitbreiding is met verzonnen gegevens getest. De kindkoppelingen, profielfoto’s en daadwerkelijke aflevering van antwoorden zijn nog niet met een echt schoolaccount bevestigd. Er zijn tijdens de ontwikkeling geen berichten naar leerkrachten verzonden. Test antwoorden alleen met een bewust gekozen bericht; gebruik de officiële Parro-app om aflevering te controleren.
 
@@ -87,8 +95,8 @@ Voor chatberichten gebruik je `parro_new_message`. De `event`-entiteiten kun je 
 
 ### Optioneel antwoorden
 
-1. Haal het gespreks-ID op met `parro.get_chatrooms`.
-2. Zet **Antwoorden toestaan** aan en voeg het ID toe aan **Gespreks-ID’s waarvoor antwoorden zijn toegestaan**.
+1. Ga naar **Configureren → Automatiseringen** en zet **Antwoorden toestaan** aan.
+2. Selecteer in de volgende stap op naam welke gesprekken je wilt toestaan. De lijst bevat de geschikte gesprekken uit de laatste 50. Controleer de selectie voor je opslaat. Alleen geselecteerde gesprekken blijven toegestaan. Uitschakelen wist de selectie. Voor de actie zelf vind je het gespreks-ID met `parro.get_chatrooms`.
 3. Gebruik **Ontwikkelaarshulpmiddelen → Acties → Parro: Antwoord versturen**, of een zelf ingerichte automatisering.
 
 De actie `parro.send_reply` heeft de velden `config_entry_id`, `chatroom_id` en `message`. Alleen beheerders en vertrouwde automatiseringen mogen deze actie aanroepen; leesrechten op de Parro-kaart geven geen schrijfrechten. Groepsgesprekken, gearchiveerde gesprekken en gesprekken waarin antwoorden door Parro is uitgeschakeld worden geweigerd. Er is nog geen antwoordveld in de Parro-kaart.
@@ -131,10 +139,10 @@ Het account is vereist voordat een handmatig toegevoegde kaart inhoud kan ophale
 
 ## Andere gebruikers toegang geven
 
-Home Assistant-beheerders hebben standaard toegang. Om een andere gebruiker mee te laten lezen, open je **Instellingen → Apparaten en diensten → Parro → Configureren**. De rechten zijn afzonderlijk instelbaar:
+Home Assistant-beheerders hebben standaard toegang. Om een andere gebruiker mee te laten lezen, open je **Instellingen → Apparaten en diensten → Parro → Configureren → Toegang en privacy**. De rechten zijn afzonderlijk instelbaar:
 
 - **Toegang tot mededelingen en foto’s** geeft toegang tot mededelingen en bijbehorende foto's.
-- **Gezinsgebruikers met toegang tot gesprekken** geeft toegang tot gesprekken. Toegang tot mededelingen geeft dit recht niet automatisch.
+- **Gesprekken en bijbehorende foto’s** geeft toegang tot gesprekken. Toegang tot mededelingen geeft dit recht niet automatisch.
 
 Toegang geldt per gekoppeld Parro-account. De weergave biedt alleen accounts aan die de ingelogde Home Assistant-gebruiker voor die inhoud mag lezen. Het delen van een dashboard, zien van een teller of invullen van een account-ID verleent op zichzelf geen toegang. Een beheerder kan de geselecteerde gebruikers later weer verwijderen. De bestaande vier leesacties blijven voor beheerders en automatiseringen beschikbaar; deze instellingen geven daarop geen extra rechten.
 
@@ -148,13 +156,13 @@ Bij dashboardresources die Home Assistant via de interface beheert, registreert 
 
 Controleer zo nodig onder **Instellingen → Dashboards → menu → Resources / Bronnen** of deze resource eenmaal aanwezig is:
 
-- URL: `/parro_static/parro-card.js?v=0.4.3`
+- URL: `/parro_static/parro-card.js?v=1.2.0b1`
 - Type: **JavaScript-module**
 
 Beheer je dashboardresources in YAML, voeg dan dit item toe aan de bestaande lijst met resources:
 
 ```yaml
-- url: /parro_static/parro-card.js?v=0.4.3
+- url: /parro_static/parro-card.js?v=1.2.0b1
   type: module
 ```
 
@@ -166,7 +174,7 @@ Voer het wachtwoord alleen in de Home Assistant-aanmeldflow in. Het blijft tijde
 
 De gekozen identiteit wordt aan de echte Parro-account-ID gekoppeld. Hetzelfde account kan niet dubbel worden toegevoegd. De integratie ververst tokens automatisch en herstelt een API-lezing na een 401 eenmaal met tokenverversing. Bij ingetrokken toegang vraagt Home Assistant om opnieuw aan te melden met hetzelfde account.
 
-Via **Parro → Configureren** stel je het interval voor de statussensoren in: standaard **30 minuten**, toegestaan **15–240 minuten**. De kaart haalt haar mededelingen op aanvraag op en ververst elke **vijf minuten** zolang zij zichtbaar is. De server hergebruikt de opgehaalde lijst vijf minuten, zodat meerdere kaarten niet voortdurend dezelfde schoolinformatie opvragen. Bij een verbindingsfout kan de laatst opgehaalde lijst nog maximaal één uur worden getoond, met een melding dat de gegevens mogelijk verouderd zijn.
+Via **Parro → Configureren → Algemeen** stel je het interval voor de statussensoren in: standaard **30 minuten**, toegestaan **15–240 minuten**. De kaart haalt haar mededelingen op aanvraag op en ververst elke **vijf minuten** zolang zij zichtbaar is. De server hergebruikt de opgehaalde lijst vijf minuten, zodat meerdere kaarten niet voortdurend dezelfde schoolinformatie opvragen. Bij een verbindingsfout kan de laatst opgehaalde lijst nog maximaal één uur worden getoond, met een melding dat de gegevens mogelijk verouderd zijn.
 
 De gespreksweergave haalt maximaal 50 gesprekken op. Na het kiezen van een gesprek worden maximaal 20 berichten opgehaald; het gekozen gesprek moet bij de opgehaalde accountlijst horen. Ook deze inhoud wordt vijf minuten hergebruikt, met maximaal één uur oude inhoud als terugval bij een verbindingsfout. De samenvattingssensoren halen geen chatinhoud op. De selectie is begrensd en volledige bericht- of fotohistorie wordt niet gegarandeerd.
 
@@ -183,7 +191,7 @@ Home Assistant heeft internettoegang nodig naar `inloggen.parnassys.net`, `rest-
 | Kinderen | Aantal gekoppelde kinderen, voor zover de API dit levert. |
 | Groepen | Aantal gekoppelde groepen, voor zover de API dit levert. |
 | Ongelezen mededelingen | Het door Parro geleverde aantal ongelezen mededelingen. Klik om mededelingen te openen. |
-| Ongelezen gesprekken | Aantal chatrooms met ongelezen inhoud; geen aantal afzonderlijke chatberichten. Klik om gesprekken te openen. |
+| Gesprekken met ongelezen berichten | Aantal chatrooms met ongelezen inhoud; geen aantal afzonderlijke chatberichten. Klik om gesprekken te openen. |
 
 Ontbrekende aantallen zijn onbekend, nooit automatisch nul. Bij een volle begrensde lijst van 100 kinderen of groepen is het totaal onbekend. Bij een mislukte synchronisatie zijn tellers niet beschikbaar. De tellers en diagnostiek bevatten geen berichtteksten, kindnamen, foto's, bijlageadressen of iCal-URL's. Alleen de twee aanklikbare tellers bevatten niet-gevoelige verwijzingen naar de pop-up, het ingestelde account en de gekozen weergave.
 
@@ -247,7 +255,7 @@ python3.14 -m venv .venv
 .venv/bin/python -m pip install -r requirements-test.txt
 .venv/bin/python -m pytest -q
 .venv/bin/python scripts/prepare_repository.py --check
-.venv/bin/python scripts/prepare_repository.py --local-archive dist/parro-1.1.0-local.zip
+.venv/bin/python scripts/prepare_repository.py --local-archive dist/parro-1.2.0b1-local.zip
 ```
 
 GitHub Actions voert HACS-validatie, Hassfest, Python-tests op Home Assistant 2026.8.3 en 2026.10.4 en browsertests uit. Alle controles moeten slagen voordat een release wordt gepubliceerd.
