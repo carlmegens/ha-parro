@@ -183,8 +183,9 @@ async def test_native_entities_load_and_images_withhold_revoked_data(hass, confi
     c = config_entry.runtime_data
     photo = ParroProfileImage(c, config_entry, "1")
     registry = dr.async_get(hass)
-    parent = registry.async_get_device(identifiers={("parro", config_entry.entry_id)})
-    child = registry.async_get_device(identifiers={("parro", f"{config_entry.entry_id}_child_1")})
+    devices = dr.async_entries_for_config_entry(registry, config_entry.entry_id)
+    parent = next(d for d in devices if ("parro", config_entry.entry_id) in d.identifiers)
+    child = next(d for d in devices if ("parro", f"{config_entry.entry_id}_child_1") in d.identifiers)
     assert parent and child and child.via_device_id == parent.id
     assert photo.device_info["via_device_id"] == parent.id
     assert "via_device" not in photo.device_info
